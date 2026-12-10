@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
+import 'features/splash/splash_screen.dart';
 import 'state/app_state.dart';
 
 class SudokuuApp extends StatelessWidget {
@@ -23,7 +24,7 @@ class SudokuuApp extends StatelessWidget {
             darkTheme: AppTheme.dark,
             themeMode:
                 state.settings.darkMode ? ThemeMode.dark : ThemeMode.light,
-            home: home ?? const Scaffold(),
+            home: home ?? const SplashScreen(),
           );
         },
       ),
