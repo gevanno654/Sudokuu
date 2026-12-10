@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permainan Sudoku — Sudokuu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#D97706',
+        'gold-container': '#FEF3C7',
+        'on-gold-container': '#92400E',
+        'success': '#15803D',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DBE1FF',
+        'light-on-secondary-container': '#182D63',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCD',
+        'light-on-tertiary-container': '#581E00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B4C5FF',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#A4B6F5',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#BC4800',
+        'dark-on-tertiary-container': '#FFEDE6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#0053DB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-light-surface flex flex-col justify-between px-gutter-sm pt-gutter-md pb-gutter-lg gap-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-md">
+      <!-- Top Bar: Pause, Monthly Points, Settings -->
+      <header class="flex items-center justify-between gap-gutter-md px-gutter-xs">
+        <!-- COMPONENT: button-icon -->
+        <button id="pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Jeda Permainan" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">pause</span>
+        </button>
+
+        <!-- Monthly Points Pill -->
+        <!-- COMPONENT: badge-gold -->
+        <span data-component-id="badge-gold" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-gold-container text-on-gold-container font-body shrink-0">
+          <span class="material-symbols-outlined text-label-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">stars</span>
+          <span data-design-text-token="label-md" class="text-label-md tabular-nums">1.450 Poin Bulan Ini</span>
+        </span>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pengaturan" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+        </button>
+      </header>
+
+      <!-- Game Status Strip: Difficulty, Mistakes, Timer -->
+      <section aria-label="Status Permainan" class="grid grid-cols-3 gap-gutter-sm items-center px-gutter-sm py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Kesulitan</span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Sedang</span>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Kesalahan</span>
+          <span id="mistake-counter" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-error tabular-nums">1 / 3</span>
+        </div>
+
+        <div class="flex flex-col items-end">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Waktu</span>
+          <span id="game-timer" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">06:42</span>
+        </div>
+      </section>
+
+      <!-- 9x9 Sudoku Board (Full-width nearly edge-to-edge) -->
+      <main class="w-full flex flex-col items-center">
+        <div id="sudoku-board" role="grid" aria-label="Papan Sudoku 9 kali 9" class="w-full aspect-square grid grid-cols-9 grid-rows-9 border-2 border-light-on-surface rounded-md overflow-hidden bg-light-surface-container-lowest shadow-sm"></div>
+      </main>
+    </div>
+
+    <!-- Bottom Controls: Tools + Number Pad 1-9 -->
+    <footer class="flex flex-col gap-gutter-md">
+      <!-- Action Tools: Eraser, Notes, Limited Hint -->
+      <div class="grid grid-cols-3 gap-gutter-sm" role="toolbar" aria-label="Alat Bantu Sudoku">
+        <button id="tool-erase" type="button" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">ink_eraser</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Hapus</span>
+        </button>
+
+        <button id="tool-notes" type="button" aria-pressed="false" class="relative flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span id="notes-badge" class="absolute top-1.5 right-2 px-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">OFF</span>
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit_note</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Catatan</span>
+        </button>
+
+        <button id="tool-hint" type="button" class="relative flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span id="hint-count" class="absolute top-1.5 right-2 px-gutter-xs rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums">2</span>
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">lightbulb</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Petunjuk</span>
+        </button>
+      </div>
+
+      <!-- Number Pad 1 - 9 -->
+      <div class="grid grid-cols-9 gap-gutter-xs" role="group" aria-label="Tombol Angka 1 sampai 9" id="number-pad"></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Sample mid-game puzzle: 0 = empty, positive = given, negative = player-entered
+      const initialGrid = [
+        [ 5,  3,  0,  0,  7,  0,  0,  0,  0],
+        [ 6,  0,  0,  1,  9,  5,  0,  0,  0],
+        [ 0,  9,  8,  0,  0,  0,  0,  6,  0],
+        [ 8,  0,  0,  0,  6,  0,  0,  0,  3],
+        [ 4,  0,  0,  8,  0,  3,  0,  0,  1],
+        [ 7,  0,  0,  0,  2,  0,  0,  0,  6],
+        [ 0,  6,  0,  0,  0,  0,  2,  8,  0],
+        [ 0,  0,  0,  4,  1,  9,  0,  0,  5],
+        [ 0,  0,  0,  0,  8,  0,  0,  7,  9]
+      ];
+
+      // Pre-populated player entries & pencil notes for realistic state
+      const playerGrid = initialGrid.map(row => row.map(v => v));
+      playerGrid[0][2] = -4;
+      playerGrid[1][1] = -7;
+      playerGrid[4][4] = -5;
+
+      const notes = {
+        '2,3': [2, 4],
+        '4,2': [2, 6, 9]
+      };
+
+      let selected = { r: 4, c: 4 };
+      let notesMode = false;
+      let hintsLeft = 2;
+
+      const boardEl = document.getElementById('sudoku-board');
+      const padEl = document.getElementById('number-pad');
+      const notesBtn = document.getElementById('tool-notes');
+      const notesBadge = document.getElementById('notes-badge');
+      const hintBtn = document.getElementById('tool-hint');
+      const hintCountEl = document.getElementById('hint-count');
+      const eraseBtn = document.getElementById('tool-erase');
+
+      function renderBoard() {
+        const selectedVal = Math.abs(playerGrid[selected.r][selected.c]);
+        const boxR = Math.floor(selected.r / 3);
+        const boxC = Math.floor(selected.c / 3);
+        let html = '';
+
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const val = playerGrid[r][c];
+            const absVal = Math.abs(val);
+            const isGiven = initialGrid[r][c] !== 0;
+            const isSelected = r === selected.r && c === selected.c;
+            const inSameGroup = r === selected.r || c === selected.c || (Math.floor(r / 3) === boxR && Math.floor(c / 3) === boxC);
+            const isSameNumber = selectedVal !== 0 && absVal === selectedVal && !isSelected;
+
+            let bgClass = 'bg-light-surface-container-lowest';
+            if (isSelected) {
+              bgClass = 'bg-light-primary text-light-on-primary';
+            } else if (isSameNumber) {
+              bgClass = 'bg-light-secondary-container';
+            } else if (inSameGroup) {
+              bgClass = 'bg-light-surface-container-low';
+            }
+
+            let borderClasses = '';
+            if (c === 2 || c === 5) borderClasses += ' border-r-2 border-r-light-on-surface';
+            else if (c < 8) borderClasses += ' border-r border-r-light-outline-variant';
+
+            if (r === 2 || r === 5) borderClasses += ' border-b-2 border-b-light-on-surface';
+            else if (r < 8) borderClasses += ' border-b border-b-light-outline-variant';
+
+            let inner = '';
+            if (absVal !== 0) {
+              let textColor = isSelected
+                ? 'text-light-on-primary'
+                : (isGiven ? 'text-light-on-surface' : 'text-light-primary');
+              inner = '<span class="font-headline text-headline-md tabular-nums ' + textColor + '">' + absVal + '</span>';
+            } else if (notes[r + ',' + c] && notes[r + ',' + c].length > 0) {
+              const cellNotes = notes[r + ',' + c];
+              inner = '<div class="grid grid-cols-3 grid-rows-3 w-full h-full p-0.5">';
+              for (let n = 1; n <= 9; n++) {
+                const hasNote = cellNotes.indexOf(n) !== -1;
+                inner += '<span class="flex items-center justify-center font-mono text-label-sm leading-none ' + (isSelected ? 'text-light-on-primary' : 'text-light-on-surface-variant') + '">' + (hasNote ? n : '') + '</span>';
+              }
+              inner += '</div>';
+            }
+
+            html += '<button type="button" data-r="' + r + '" data-c="' + c + '" role="gridcell" aria-label="Baris ' + (r + 1) + ' Kolom ' + (c + 1) + (absVal ? ' angka ' + absVal : ' kosong') + '" class="cell-btn flex items-center justify-center w-full h-full ' + bgClass + borderClasses + ' focus:outline-none">' + inner + '</button>';
+          }
+        }
+        boardEl.innerHTML = html;
+
+        boardEl.querySelectorAll('.cell-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selected = {
+              r: parseInt(btn.getAttribute('data-r'), 10),
+              c: parseInt(btn.getAttribute('data-c'), 10)
+            };
+            renderBoard();
+          });
+        });
+      }
+
+      function renderPad() {
+        let html = '';
+        for (let n = 1; n <= 9; n++) {
+          html += '<button type="button" data-num="' + n + '" class="num-btn h-14 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-headline text-headline-md shadow-sm hover:bg-light-secondary-container active:scale-95 transition-transform duration-state-change ease-state-change flex items-center justify-center tabular-nums">' + n + '</button>';
+        }
+        padEl.innerHTML = html;
+
+        padEl.querySelectorAll('.num-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const num = parseInt(btn.getAttribute('data-num'), 10);
+            if (initialGrid[selected.r][selected.c] !== 0) return;
+
+            const key = selected.r + ',' + selected.c;
+            if (notesMode) {
+              playerGrid[selected.r][selected.c] = 0;
+              if (!notes[key]) notes[key] = [];
+              const idx = notes[key].indexOf(num);
+              if (idx === -1) notes[key].push(num);
+              else notes[key].splice(idx, 1);
+            } else {
+              notes[key] = [];
+              playerGrid[selected.r][selected.c] = -num;
+            }
+            renderBoard();
+          });
+        });
+      }
+
+      notesBtn.addEventListener('click', function () {
+        notesMode = !notesMode;
+        notesBtn.setAttribute('aria-pressed', notesMode ? 'true' : 'false');
+        if (notesMode) {
+          notesBtn.classList.add('border-light-primary', 'bg-light-secondary-container', 'text-light-on-secondary-container');
+          notesBtn.classList.remove('bg-light-surface-container-lowest', 'border-light-outline-variant', 'text-light-on-surface');
+          notesBadge.textContent = 'ON';
+          notesBadge.classList.add('bg-light-primary', 'text-light-on-primary');
+          notesBadge.classList.remove('bg-light-surface-container', 'text-light-on-surface-variant');
+        } else {
+          notesBtn.classList.remove('border-light-primary', 'bg-light-secondary-container', 'text-light-on-secondary-container');
+          notesBtn.classList.add('bg-light-surface-container-lowest', 'border-light-outline-variant', 'text-light-on-surface');
+          notesBadge.textContent = 'OFF';
+          notesBadge.classList.remove('bg-light-primary', 'text-light-on-primary');
+          notesBadge.classList.add('bg-light-surface-container', 'text-light-on-surface-variant');
+        }
+      });
+
+      eraseBtn.addEventListener('click', function () {
+        if (initialGrid[selected.r][selected.c] !== 0) return;
+        playerGrid[selected.r][selected.c] = 0;
+        notes[selected.r + ',' + selected.c] = [];
+        renderBoard();
+      });
+
+      hintBtn.addEventListener('click', function () {
+        if (hintsLeft <= 0) return;
+        hintsLeft -= 1;
+        hintCountEl.textContent = String(hintsLeft);
+        if (hintsLeft === 0) {
+          hintBtn.setAttribute('disabled', 'true');
+          hintBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      });
+
+      renderBoard();
+      renderPad();
+    })();
+  </script>
+
+
+</body></html>
