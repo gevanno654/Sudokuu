@@ -13,6 +13,7 @@ import '../data/storage/session_repository.dart';
 import '../data/storage/settings_repository.dart';
 import '../engine/difficulty_picker.dart';
 import '../engine/puzzle_service.dart';
+import '../services/audio_feedback.dart';
 
 /// Owns persisted settings, campaign progress, and the resumable session.
 class AppState extends ChangeNotifier {
@@ -38,10 +39,12 @@ class AppState extends ChangeNotifier {
 
   static Future<AppState> create() async {
     final store = await SharedPrefsStore.create();
-    final app = AppState(
+    late final AppState app;
+    app = AppState(
       settingsRepository: SettingsRepository(store),
       progressRepository: ProgressRepository(store),
       sessionRepository: SessionRepository(store),
+      feedback: AppFeedbackService(settings: () => app.settings),
     );
     await app.bootstrap();
     return app;
