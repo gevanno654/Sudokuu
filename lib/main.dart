@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
-import 'widgets/app_logo.dart';
+import 'state/app_state.dart';
 
-void main() {
-  runApp(
-    const SudokuuApp(
-      home: Scaffold(
-        body: Center(child: AppLogo(size: 96, showNumbers: true)),
-      ),
-    ),
-  );
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final appState = await AppState.create();
+  runApp(SudokuuApp(appState: appState));
 }

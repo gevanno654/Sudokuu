@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
+import 'state/app_state.dart';
 
 class SudokuuApp extends StatelessWidget {
-  const SudokuuApp({super.key, required this.home});
+  const SudokuuApp({super.key, required this.appState, this.home});
 
-  final Widget home;
+  final AppState appState;
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sudokuu',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.light,
-      home: home,
+    return ChangeNotifierProvider.value(
+      value: appState,
+      child: Consumer<AppState>(
+        builder: (context, state, _) {
+          return MaterialApp(
+            title: 'Sudokuu',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode:
+                state.settings.darkMode ? ThemeMode.dark : ThemeMode.light,
+            home: home ?? const Scaffold(),
+          );
+        },
+      ),
     );
   }
 }
