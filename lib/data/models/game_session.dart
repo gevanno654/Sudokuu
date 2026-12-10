@@ -1,3 +1,4 @@
+import '../../core/app_constants.dart';
 import 'difficulty.dart';
 
 /// Whether a game is a one-off classic round or a campaign stage.
@@ -8,17 +9,17 @@ enum GameMode { classic, stage }
 class GameSession {
   GameSession({
     required this.mode,
-    required this.level,
-    required this.stage,
     required this.difficulty,
     required this.puzzle,
     required this.solution,
     required this.entries,
     required this.notes,
-    required this.elapsedSeconds,
-    required this.mistakes,
-    required this.hintsLeft,
     required this.updatedAt,
+    this.level = 0,
+    this.stage = 0,
+    this.elapsedSeconds = 0,
+    this.mistakes = 0,
+    this.hintsLeft = kHintsPerGame,
   })  : assert(puzzle.length == 81, 'puzzle must have 81 cells'),
         assert(solution.length == 81, 'solution must have 81 cells'),
         assert(entries.length == 81, 'entries must have 81 cells'),
