@@ -14,7 +14,13 @@ class GameController extends ChangeNotifier {
     required GameSession session,
     Settings settings = const Settings(),
     FeedbackService feedback = const NoopFeedbackService(),
-  })  : puzzle = List<int>.of(session.puzzle),
+  })  : _settings = settings,
+        _feedback = feedback,
+        _mode = session.mode,
+        _level = session.level,
+        _stage = session.stage,
+        _difficulty = session.difficulty,
+        puzzle = List<int>.of(session.puzzle),
         solution = List<int>.of(session.solution),
         _board = List<int>.generate(
           81,
@@ -25,13 +31,7 @@ class GameController extends ChangeNotifier {
         _notes = List<int>.of(session.notes),
         _mistakes = session.mistakes,
         _hintsLeft = session.hintsLeft,
-        _elapsedSeconds = session.elapsedSeconds,
-        _settings = settings,
-        _feedback = feedback,
-        _mode = session.mode,
-        _level = session.level,
-        _stage = session.stage,
-        _difficulty = session.difficulty;
+        _elapsedSeconds = session.elapsedSeconds;
 
   final List<int> puzzle;
   final List<int> solution;
@@ -63,6 +63,10 @@ class GameController extends ChangeNotifier {
   int get elapsedSeconds => _elapsedSeconds;
   GameStatus get status => _status;
   bool get isPaused => _isPaused;
+  Difficulty get difficulty => _difficulty;
+  GameMode get mode => _mode;
+  int get level => _level;
+  int get stage => _stage;
 
   bool isGiven(int index) => puzzle[index] != 0;
 

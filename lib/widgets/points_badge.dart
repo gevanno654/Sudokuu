@@ -19,10 +19,11 @@ class PointsBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final colors = AppColors.of(context);
-    final background = gold ? colors.goldContainer : scheme.secondaryContainer;
-    final foreground =
-        gold ? colors.onGoldContainer : scheme.onSecondaryContainer;
+    final colors = theme.extension<AppColors>();
+    final goldBackground = colors?.goldContainer ?? scheme.secondaryContainer;
+    final goldForeground = colors?.onGoldContainer ?? scheme.onSecondaryContainer;
+    final background = gold ? goldBackground : scheme.secondaryContainer;
+    final foreground = gold ? goldForeground : scheme.onSecondaryContainer;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
