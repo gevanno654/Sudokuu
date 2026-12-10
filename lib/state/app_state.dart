@@ -111,8 +111,22 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  Future<GameSession> _start({
-    required GameMode mode,
+  /// Replays a stage after a loss with a freshly randomized puzzle.
+  ///
+  /// [previous] supplies the level, stage, and difficulty.
+  Future<GameSession> restartStage(GameSession previous) {
+    final seed = (now.microsecondsSinceEpoch & 0x7fffffff) ^
+        (previous.level * 1000 + previous.stage);
+    return _start(
+      mode: GameMode.stage,
+      difficulty: previous.difficulty,
+      seed: seed,
+      level: previous.level,
+      stage: previous.stage,
+    );
+  }
+
+  Future<GameSession> _start({    required GameMode mode,
     required Difficulty difficulty,
     required int seed,
     int level = 0,

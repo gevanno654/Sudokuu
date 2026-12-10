@@ -17,6 +17,10 @@ GameSession fixtureSession({
   int mistakes = 0,
   int elapsedSeconds = 0,
   int hintsLeft = 3,
+  GameMode mode = GameMode.classic,
+  Difficulty difficulty = Difficulty.medium,
+  int level = 0,
+  int stage = 0,
   List<int>? entries,
   List<int>? notes,
   List<int>? puzzle,
@@ -29,8 +33,10 @@ GameSession fixtureSession({
   defaultPuzzle[0] = 5;
   defaultPuzzle[1] = 3;
   return GameSession(
-    mode: GameMode.classic,
-    difficulty: Difficulty.medium,
+    mode: mode,
+    level: level,
+    stage: stage,
+    difficulty: difficulty,
     puzzle: puzzle ?? defaultPuzzle,
     solution: solution ?? defaultSolution,
     entries: entries ?? List<int>.filled(81, 0),
