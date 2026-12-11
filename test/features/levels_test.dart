@@ -102,6 +102,8 @@ void main() {
     }
     expect(app.session?.level, 1);
     expect(app.session?.stage, 14);
+    expect(app.session?.mistakes, 0);
+    expect(app.session?.elapsedSeconds, 0);
     expect(find.byType(GameScreen), findsOneWidget);
   });
 
