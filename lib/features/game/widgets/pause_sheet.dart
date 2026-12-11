@@ -29,101 +29,103 @@ Future<void> showPauseSheet(
             borderRadius: BorderRadius.circular(kRadiusXl),
           ),
           insetPadding: const EdgeInsets.all(kPageMargin),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 56,
-                    height: 56,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: scheme.secondaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.pause,
+                        size: 28,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Permainan Dijeda',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Waktu dihentikan sementara',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      shape: BoxShape.circle,
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(kRadiusLg),
                     ),
-                    child: Icon(
-                      Icons.pause,
-                      size: 28,
-                      color: scheme.onSecondaryContainer,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _Summary(
+                            label: 'Kesulitan',
+                            value: controller.difficulty.label,
+                          ),
+                        ),
+                        _Divider(color: scheme.outlineVariant),
+                        Expanded(
+                          child: _Summary(
+                            label: 'Waktu',
+                            value: formatDuration(controller.elapsedSeconds),
+                            mono: true,
+                          ),
+                        ),
+                        _Divider(color: scheme.outlineVariant),
+                        Expanded(
+                          child: _Summary(
+                            label: 'Kesalahan',
+                            value: '${controller.mistakes} / $kMaxMistakes',
+                            mono: true,
+                            color: scheme.error,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Permainan Dijeda',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Waktu dihentikan sementara',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                  const SizedBox(height: 24),
+                  PrimaryButton(
+                    label: 'Lanjutkan Permainan',
+                    icon: Icons.play_arrow,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
                   ),
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(kRadiusLg),
+                  const SizedBox(height: 8),
+                  DangerOutlineButton(
+                    label: 'Keluar ke Main Menu',
+                    icon: Icons.home,
+                    onPressed: () async {
+                      final confirmed = await showConfirmDialog(
+                        dialogContext,
+                        title: 'Keluar ke Main Menu?',
+                        message:
+                            'Progres permainan ini tersimpan dan bisa dilanjutkan '
+                            'dari menu utama.',
+                        confirmLabel: 'Keluar',
+                      );
+                      if (!confirmed || !dialogContext.mounted) return;
+                      Navigator.of(dialogContext).pop();
+                      onExit();
+                    },
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _Summary(
-                          label: 'Kesulitan',
-                          value: controller.difficulty.label,
-                        ),
-                      ),
-                      _Divider(color: scheme.outlineVariant),
-                      Expanded(
-                        child: _Summary(
-                          label: 'Waktu',
-                          value: formatDuration(controller.elapsedSeconds),
-                          mono: true,
-                        ),
-                      ),
-                      _Divider(color: scheme.outlineVariant),
-                      Expanded(
-                        child: _Summary(
-                          label: 'Kesalahan',
-                          value: '${controller.mistakes} / $kMaxMistakes',
-                          mono: true,
-                          color: scheme.error,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                PrimaryButton(
-                  label: 'Lanjutkan Permainan',
-                  icon: Icons.play_arrow,
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                ),
-                const SizedBox(height: 8),
-                DangerOutlineButton(
-                  label: 'Keluar ke Main Menu',
-                  icon: Icons.home,
-                  onPressed: () async {
-                    final confirmed = await showConfirmDialog(
-                      dialogContext,
-                      title: 'Keluar ke Main Menu?',
-                      message:
-                          'Progres permainan ini tersimpan dan bisa dilanjutkan '
-                          'dari menu utama.',
-                      confirmLabel: 'Keluar',
-                    );
-                    if (!confirmed || !dialogContext.mounted) return;
-                    Navigator.of(dialogContext).pop();
-                    onExit();
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -149,7 +151,9 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final valueStyle = mono
-        ? AppTextStyles.mono.copyWith(color: color ?? theme.colorScheme.onSurface)
+        ? AppTextStyles.mono.copyWith(
+            color: color ?? theme.colorScheme.onSurface,
+          )
         : theme.textTheme.labelLarge;
     return Column(
       mainAxisSize: MainAxisSize.min,

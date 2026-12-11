@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
@@ -20,10 +21,14 @@ class SudokuuApp extends StatelessWidget {
           return MaterialApp(
             title: 'Sudokuu',
             debugShowCheckedModeBanner: false,
+            locale: const Locale('id'),
+            supportedLocales: const [Locale('id')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
-            themeMode:
-                state.settings.darkMode ? ThemeMode.dark : ThemeMode.light,
+            themeMode: state.settings.darkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
             home: home ?? const SplashScreen(),
           );
         },

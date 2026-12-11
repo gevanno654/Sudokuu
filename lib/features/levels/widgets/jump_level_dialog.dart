@@ -53,53 +53,55 @@ class _JumpLevelDialogState extends State<_JumpLevelDialog> {
     final scheme = theme.colorScheme;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Lompat ke Level', style: theme.textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            Text(
-              'Pilih level yang ingin dimainkan. Level terkunci tetap bisa '
-              'dilihat, tetapi belum bisa dimainkan.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const ValueKey('jump-input'),
-              controller: _controller,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              autofocus: true,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: 'Nomor level',
-                errorText: _error,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(kRadiusMd),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Lompat ke Level', style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 8),
+              Text(
+                'Pilih level yang ingin dimainkan. Level terkunci tetap bisa '
+                'dilihat, tetapi belum bisa dimainkan.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: SecondaryButton(
-                    label: 'Batal',
-                    onPressed: () => Navigator.of(context).pop(),
+              const SizedBox(height: 16),
+              TextField(
+                key: const ValueKey('jump-input'),
+                controller: _controller,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                autofocus: true,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: 'Nomor level',
+                  errorText: _error,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(kRadiusMd),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: PrimaryButton(label: 'Buka', onPressed: _submit),
-                ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Batal',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PrimaryButton(label: 'Buka', onPressed: _submit),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

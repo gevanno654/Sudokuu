@@ -47,10 +47,10 @@ class Progress {
   });
 
   factory Progress.empty(DateTime now) => Progress(
-        monthlyPoints: 0,
-        pointsMonth: monthKey(now),
-        completedByLevel: const {},
-      );
+    monthlyPoints: 0,
+    pointsMonth: monthKey(now),
+    completedByLevel: const {},
+  );
 
   final int monthlyPoints;
 
@@ -74,9 +74,6 @@ class Progress {
 
   int completedStages(int level) => completedByLevel[level] ?? 0;
 
-  bool isStageCompleted(int level, int stage) =>
-      completedStages(level) >= stage;
-
   bool isLevelComplete(int level) => completedStages(level) >= kStagesPerLevel;
 
   /// Level 1 is always open; every later level needs the previous one done.
@@ -84,6 +81,14 @@ class Progress {
     if (level <= 1) return true;
     if (level > kLevelCount) return false;
     return isLevelComplete(level - 1);
+  }
+
+  /// Stage that should be played next in [level], or 0 when the level is
+  /// locked or already complete.
+  int activeStage(int level) {
+    if (!isLevelUnlocked(level)) return 0;
+    final completed = completedStages(level);
+    return completed >= kStagesPerLevel ? 0 : completed + 1;
   }
 
   int get trophyCount =>
@@ -104,18 +109,16 @@ class Progress {
     required DateTime now,
   }) {
     final reset = withMonthlyReset(now);
+    final target = stage.clamp(1, kStagesPerLevel);
     final previous = reset.completedStages(level);
-    final firstClear = stage > previous;
-    final highest = firstClear ? stage : previous;
+    final firstClear = target > previous;
+    final highest = firstClear ? target : previous;
     final justCompletedLevel =
         !reset.isLevelComplete(level) && highest >= kStagesPerLevel;
     final awarded = firstClear ? difficulty.points : 0;
     final progress = reset.copyWith(
       monthlyPoints: reset.monthlyPoints + awarded,
-      completedByLevel: {
-        ...reset.completedByLevel,
-        level: highest,
-      },
+      completedByLevel: {...reset.completedByLevel, level: highest},
     );
     return StageCompletion(
       pointsAwarded: awarded,
@@ -127,7 +130,9 @@ class Progress {
 
   Progress addClassicPoints(Difficulty difficulty, DateTime now) {
     final reset = withMonthlyReset(now);
-    return reset.copyWith(monthlyPoints: reset.monthlyPoints + difficulty.points);
+    return reset.copyWith(
+      monthlyPoints: reset.monthlyPoints + difficulty.points,
+    );
   }
 
   Progress copyWith({
@@ -143,13 +148,13 @@ class Progress {
   }
 
   Map<String, dynamic> toJson() => {
-        'monthlyPoints': monthlyPoints,
-        'pointsMonth': pointsMonth,
-        'completedByLevel': {
-          for (final entry in completedByLevel.entries)
-            entry.key.toString(): entry.value,
-        },
-      };
+    'monthlyPoints': monthlyPoints,
+    'pointsMonth': pointsMonth,
+    'completedByLevel': {
+      for (final entry in completedByLevel.entries)
+        entry.key.toString(): entry.value,
+    },
+  };
 
   factory Progress.fromJson(Map<String, dynamic> json) {
     final raw = json['completedByLevel'];
@@ -183,10 +188,10 @@ class Progress {
 
   @override
   int get hashCode => Object.hash(
-        monthlyPoints,
-        pointsMonth,
-        Object.hashAllUnordered(
-          completedByLevel.entries.map((e) => Object.hash(e.key, e.value)),
-        ),
-      );
+    monthlyPoints,
+    pointsMonth,
+    Object.hashAllUnordered(
+      completedByLevel.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+  );
 }

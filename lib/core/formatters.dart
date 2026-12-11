@@ -37,3 +37,13 @@ const _months = [
 
 /// DateTime(2026, 12, 10) -> Desember 2026.
 String monthLabel(DateTime date) => '${_months[date.month - 1]} ${date.year}';
+
+/// `2026-12` -> Desember 2026. Returns an empty string for malformed keys.
+String monthLabelFromKey(String key) {
+  final parts = key.split('-');
+  if (parts.length != 2) return '';
+  final year = int.tryParse(parts[0]);
+  final month = int.tryParse(parts[1]);
+  if (year == null || month == null || month < 1 || month > 12) return '';
+  return monthLabel(DateTime(year, month));
+}

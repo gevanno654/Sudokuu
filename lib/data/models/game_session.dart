@@ -38,36 +38,6 @@ class GameSession {
   final int hintsLeft;
   final DateTime updatedAt;
 
-  GameSession copyWith({
-    GameMode? mode,
-    int? level,
-    int? stage,
-    Difficulty? difficulty,
-    List<int>? puzzle,
-    List<int>? solution,
-    List<int>? entries,
-    List<int>? notes,
-    int? elapsedSeconds,
-    int? mistakes,
-    int? hintsLeft,
-    DateTime? updatedAt,
-  }) {
-    return GameSession(
-      mode: mode ?? this.mode,
-      level: level ?? this.level,
-      stage: stage ?? this.stage,
-      difficulty: difficulty ?? this.difficulty,
-      puzzle: puzzle ?? this.puzzle,
-      solution: solution ?? this.solution,
-      entries: entries ?? this.entries,
-      notes: notes ?? this.notes,
-      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
-      mistakes: mistakes ?? this.mistakes,
-      hintsLeft: hintsLeft ?? this.hintsLeft,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
-  }
-
   Map<String, dynamic> toJson() => {
         'mode': mode.name,
         'level': level,

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sudokuu/core/app_constants.dart';
+import 'package:sudokuu/data/models/game_session.dart';
 import 'package:sudokuu/data/models/progress.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
 import 'package:sudokuu/features/levels/levels_tab.dart';
 import 'package:sudokuu/features/levels/widgets/jump_level_dialog.dart';
 
+import '../helpers/fixtures.dart';
 import '../helpers/test_app.dart';
 
 void main() {
@@ -127,8 +129,160 @@ void main() {
     expect(find.byType(GameScreen), findsNothing);
   });
 
-  testWidgets('level 10000 shows the diamond tier and hides the next control',
-      (tester) async {
+  testWidgets('tapping the active stage resumes the saved session', (
+    tester,
+  ) async {
+    final saved = fixtureSession(
+      mode: GameMode.stage,
+      level: 1,
+      stage: 14,
+      elapsedSeconds: 75,
+      mistakes: 2,
+    );
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 13},
+      ),
+      session: saved,
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('stage-14')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(find.text('01:15'), findsOneWidget);
+    expect(app.session?.stage, 14);
+    expect(app.session?.mistakes, 2);
+    expect(app.session?.elapsedSeconds, 75);
+  });
+
+  testWidgets('new game over the saved session asks for confirmation', (
+    tester,
+  ) async {
+    final saved = fixtureSession(
+      mode: GameMode.stage,
+      level: 1,
+      stage: 14,
+      elapsedSeconds: 40,
+    );
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 13},
+      ),
+      session: saved,
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+      ),
+    );
+    expect(find.text('Lanjutkan Permainan (Stage 14)'), findsOneWidget);
+    await tester.tap(find.text('Mulai Permainan Baru'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ganti permainan tersimpan?'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GameScreen), findsNothing);
+    expect(app.session?.elapsedSeconds, 40);
+    expect(find.text('Lanjutkan Permainan (Stage 14)'), findsOneWidget);
+  });
+
+  testWidgets('switching stages asks before replacing the saved game', (
+    tester,
+  ) async {
+    final saved = fixtureSession(
+      mode: GameMode.stage,
+      level: 1,
+      stage: 14,
+      elapsedSeconds: 40,
+    );
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 13},
+      ),
+      session: saved,
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('stage-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ganti permainan tersimpan?'), findsOneWidget);
+
+    await tester.tap(find.text('Ganti'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(app.session?.stage, 2);
+    expect(find.byType(GameScreen), findsOneWidget);
+  });
+
+  testWidgets('long-pressing prev ten levels stops at level 1', (tester) async {
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 30, 2: 30, 3: 30, 4: 30},
+      ),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+      ),
+    );
+    expect(find.text('Level 5'), findsOneWidget);
+    await tester.longPress(find.byTooltip('Level sebelumnya'));
+    await tester.pump();
+    expect(find.text('Level 1'), findsOneWidget);
+  });
+
+  testWidgets('completed stages are replayable', (tester) async {
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 30},
+      ),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+      ),
+    );
+    await tester.tap(find.byTooltip('Level sebelumnya'));
+    await tester.pump();
+    expect(find.text('Main Ulang Level'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('stage-1')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(app.session?.stage, 1);
+    expect(find.byType(GameScreen), findsOneWidget);
+  });
+
+  testWidgets('level 10000 shows the diamond tier and hides the next control', (
+    tester,
+  ) async {
     final app = await testApp(
       progress: Progress(
         monthlyPoints: 0,

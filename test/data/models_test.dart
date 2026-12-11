@@ -34,28 +34,30 @@ void main() {
     expect(TrophyTier.forLevel(10000), TrophyTier.diamond);
   });
 
-  test('first stage completion awards points once and unlocks the next stage',
-      () {
-    final p = Progress.empty(DateTime(2026, 12, 10));
-    final first = p.completeStage(
-      level: 1,
-      stage: 1,
-      difficulty: Difficulty.hard,
-      now: DateTime(2026, 12, 10),
-    );
-    expect(first.pointsAwarded, 180);
-    expect(first.progress.monthlyPoints, 180);
-    expect(first.progress.completedStages(1), 1);
-    expect(first.progress.isLevelUnlocked(2), isFalse);
-    final replay = first.progress.completeStage(
-      level: 1,
-      stage: 1,
-      difficulty: Difficulty.hard,
-      now: DateTime(2026, 12, 10),
-    );
-    expect(replay.pointsAwarded, 0);
-    expect(replay.progress.monthlyPoints, 180);
-  });
+  test(
+    'first stage completion awards points once and unlocks the next stage',
+    () {
+      final p = Progress.empty(DateTime(2026, 12, 10));
+      final first = p.completeStage(
+        level: 1,
+        stage: 1,
+        difficulty: Difficulty.hard,
+        now: DateTime(2026, 12, 10),
+      );
+      expect(first.pointsAwarded, 180);
+      expect(first.progress.monthlyPoints, 180);
+      expect(first.progress.completedStages(1), 1);
+      expect(first.progress.isLevelUnlocked(2), isFalse);
+      final replay = first.progress.completeStage(
+        level: 1,
+        stage: 1,
+        difficulty: Difficulty.hard,
+        now: DateTime(2026, 12, 10),
+      );
+      expect(replay.pointsAwarded, 0);
+      expect(replay.progress.monthlyPoints, 180);
+    },
+  );
 
   test('completing stage 30 awards the level trophy and unlocks level 2', () {
     var p = Progress.empty(DateTime(2026, 12, 10));
@@ -91,6 +93,54 @@ void main() {
     final reset = p.withMonthlyReset(DateTime(2027, 1, 1));
     expect(reset.monthlyPoints, 0);
     expect(reset.pointsMonth, '2027-01');
+  });
+
+  test('completing past stage 30 clamps to the last stage', () {
+    final now = DateTime(2026, 12, 10);
+    final last = Progress.empty(now).completeStage(
+      level: 1,
+      stage: 31,
+      difficulty: Difficulty.medium,
+      now: now,
+    );
+    expect(last.progress.completedStages(1), 30);
+    expect(last.levelCompleted, isTrue);
+
+    var done = Progress.empty(now);
+    for (var s = 1; s <= 30; s++) {
+      done = done
+          .completeStage(
+            level: 1,
+            stage: s,
+            difficulty: Difficulty.medium,
+            now: now,
+          )
+          .progress;
+    }
+    final extra = done.completeStage(
+      level: 1,
+      stage: 31,
+      difficulty: Difficulty.expert,
+      now: now,
+    );
+    expect(extra.pointsAwarded, 0);
+    expect(extra.levelCompleted, isFalse);
+    expect(extra.trophy, isNull);
+    expect(extra.progress.completedStages(1), 30);
+  });
+
+  test('activeStage points at the next stage, or 0 when unavailable', () {
+    final now = DateTime(2026, 12, 10);
+    expect(Progress.empty(now).activeStage(1), 1);
+    expect(Progress.empty(now).activeStage(2), 0, reason: 'level is locked');
+    const midway = Progress(
+      monthlyPoints: 0,
+      pointsMonth: '2026-12',
+      completedByLevel: {1: 13, 2: 30},
+    );
+    expect(midway.activeStage(1), 14);
+    expect(midway.activeStage(2), 0, reason: 'level is complete');
+    expect(midway.activeStage(3), 1);
   });
 
   test('settings and session JSON round-trip', () {

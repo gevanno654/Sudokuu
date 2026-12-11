@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_constants.dart';
 import '../../data/models/game_session.dart';
 import '../../state/app_state.dart';
 import '../../state/game_controller.dart';
@@ -35,13 +36,17 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   );
   late final Timer _timer;
   int _ticksSinceSave = 0;
+  int? _savedSignature;
+  bool _pausedInBackground = false;
   bool _finished = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _app.addListener(_applySettings);
     controller.addListener(_onControllerChanged);
+    _savedSignature = _signature();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       controller.tick();
       _ticksSinceSave++;
@@ -56,6 +61,7 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void dispose() {
     _timer.cancel();
     controller.removeListener(_onControllerChanged);
+    _app.removeListener(_applySettings);
     WidgetsBinding.instance.removeObserver(this);
     controller.dispose();
     super.dispose();
@@ -66,16 +72,47 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden) {
-      controller.pause();
-      _save();
+      if (controller.status == GameStatus.playing && !controller.isPaused) {
+        _pausedInBackground = true;
+        controller.pause();
+        _save();
+      }
+      return;
+    }
+    if (state == AppLifecycleState.resumed && _pausedInBackground) {
+      _pausedInBackground = false;
+      controller.resume();
     }
   }
 
-  void _onControllerChanged() {
-    if (_finished || controller.status == GameStatus.playing) return;
-    _finished = true;
-    _finish();
+  /// Keeps the running game in sync with preferences changed from Settings.
+  void _applySettings() {
+    if (_finished) return;
+    controller.applySettings(_app.settings);
   }
+
+  void _onControllerChanged() {
+    if (_finished) return;
+    if (controller.status != GameStatus.playing) {
+      _finished = true;
+      _finish();
+      return;
+    }
+    // Save as soon as the board changes; the timer is persisted separately
+    // every few ticks so a crash never loses more than a couple of seconds.
+    final signature = _signature();
+    if (signature == _savedSignature) return;
+    _savedSignature = signature;
+    _save();
+  }
+
+  int _signature() => Object.hash(
+    Object.hashAll(controller.entries),
+    Object.hashAll(controller.notes),
+    controller.mistakes,
+    controller.hintsLeft,
+    controller.notesMode,
+  );
 
   Future<void> _save() async {
     if (_finished) return;
@@ -94,10 +131,9 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         controller: controller,
         outcome: outcome,
         isStage: controller.mode == GameMode.stage,
-        levelCompleted: outcome.levelCompleted,
       );
     } else {
-      action = await showLoseSheet(context);
+      action = await showLoseSheet(context, controller: controller);
     }
     if (!mounted) return;
 
@@ -116,11 +152,15 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Future<void> _startNext() async {
     if (controller.mode == GameMode.classic) {
       await _startFresh(() => _app.startClassic(controller.difficulty));
-    } else {
-      await _startFresh(
-        () => _app.startStage(controller.level, controller.stage + 1),
-      );
+      return;
     }
+    if (controller.stage >= kStagesPerLevel) {
+      _backToShell();
+      return;
+    }
+    await _startFresh(
+      () => _app.startStage(controller.level, controller.stage + 1),
+    );
   }
 
   /// After a loss: a brand-new stage with a new random seed, or a fresh
@@ -151,11 +191,7 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     controller.pause();
     await _save();
     if (!mounted) return;
-    await showPauseSheet(
-      context,
-      controller: controller,
-      onExit: _backToShell,
-    );
+    await showPauseSheet(context, controller: controller, onExit: _backToShell);
     if (!mounted || _finished) return;
     controller.resume();
   }
@@ -165,10 +201,11 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     controller.pause();
     await _save();
     if (!mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const SettingsScreen()),
-    );
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const SettingsScreen()));
     if (!mounted) return;
+    _applySettings();
     if (!wasPaused) controller.resume();
   }
 
@@ -192,9 +229,7 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   StatusStrip(controller: controller),
                   const SizedBox(height: 12),
                   Expanded(
-                    child: Center(
-                      child: SudokuBoard(controller: controller),
-                    ),
+                    child: Center(child: SudokuBoard(controller: controller)),
                   ),
                   const SizedBox(height: 12),
                   ToolsRow(controller: controller),
@@ -209,17 +244,3 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 }
-
-/// Shows a blocking loading overlay while a puzzle is generated.
-Future<T> withLoadingOverlay<T>(
-  BuildContext context,
-  Future<T> Function() work,
-) async {
-  unawaited(showLoadingOverlay(context));
-  try {
-    return await work();
-  } finally {
-    if (context.mounted) hideLoadingOverlay(context);
-  }
-}
-

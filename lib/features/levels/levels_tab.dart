@@ -8,6 +8,7 @@ import '../../state/app_state.dart';
 import '../../widgets/app_icon_button.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/loading_overlay.dart';
 import '../../widgets/points_badge.dart';
 import '../game/game_screen.dart';
 import '../settings/settings_screen.dart';
@@ -31,8 +32,9 @@ class _LevelsTabState extends State<LevelsTab> {
   int get _selectedLevel => _level ?? _app.progress.currentLevel;
 
   void _select(int level) {
-    if (level < 1 || level > kLevelCount) return;
-    setState(() => _level = level);
+    final next = level.clamp(1, kLevelCount);
+    if (next == _level) return;
+    setState(() => _level = next);
   }
 
   Future<void> _jump() async {
@@ -48,25 +50,42 @@ class _LevelsTabState extends State<LevelsTab> {
       session.level == _selectedLevel &&
       session.stage == stage;
 
-  Future<void> _startStage(int stage) async {
-    final progress = _app.progress;
-    if (!progress.isLevelUnlocked(_selectedLevel)) return;
-
+  /// Resumes the saved game when [stage] is the one in progress; otherwise the
+  /// player is asked before the saved game is replaced.
+  Future<void> _openStage(int stage) async {
     final existing = _app.session;
-    if (existing != null && !_continuesSession(existing, stage)) {
-      final confirmed = await showConfirmDialog(
-        context,
-        title: 'Ganti Permainan?',
-        message: 'Permainan yang sedang berjalan akan diganti dengan stage '
-            'baru. Progres permainan lama tidak bisa dikembalikan.',
-        confirmLabel: 'Ganti',
-      );
-      if (!confirmed || !mounted) return;
+    if (existing != null && _continuesSession(existing, stage)) {
+      await _resume(existing);
+      return;
     }
+    if (!await _confirmReplace() || !mounted) return;
+    await _launchStage(stage);
+  }
 
+  /// Explicit "new game" action: always confirms while a game is saved.
+  Future<void> _startNewGame(int stage) async {
+    if (!await _confirmReplace() || !mounted) return;
+    await _launchStage(stage);
+  }
+
+  Future<bool> _confirmReplace() async {
+    if (_app.session == null) return true;
+    return showConfirmDialog(
+      context,
+      title: 'Ganti permainan tersimpan?',
+      message:
+          'Permainan yang tersimpan akan diganti dengan stage baru. '
+          'Progres permainan lama tidak bisa dikembalikan.',
+      confirmLabel: 'Ganti',
+    );
+  }
+
+  Future<void> _launchStage(int stage) async {
+    final level = _selectedLevel;
+    if (!_app.progress.isLevelUnlocked(level)) return;
     final session = await withLoadingOverlay(
       context,
-      () => _app.startStage(_selectedLevel, stage),
+      () => _app.startStage(level, stage),
     );
     if (!mounted) return;
     await Navigator.of(context).push<void>(
@@ -86,8 +105,7 @@ class _LevelsTabState extends State<LevelsTab> {
     final progress = app.progress;
     final level = _selectedLevel;
     final unlocked = progress.isLevelUnlocked(level);
-    final completed = progress.completedStages(level);
-    final active = unlocked && completed < kStagesPerLevel ? completed + 1 : 0;
+    final active = progress.activeStage(level);
     final session = app.session;
     final continuing =
         session != null && active != 0 && _continuesSession(session, active);
@@ -114,7 +132,7 @@ class _LevelsTabState extends State<LevelsTab> {
               StageGrid(
                 level: level,
                 progress: progress,
-                onStageTap: _startStage,
+                onStageTap: _openStage,
               ),
             ],
           ),
@@ -125,7 +143,7 @@ class _LevelsTabState extends State<LevelsTab> {
           levelComplete: progress.isLevelComplete(level),
           activeStage: active,
           onContinue: continuing ? () => _resume(session) : null,
-          onStart: () => _startStage(active == 0 ? 1 : active),
+          onStart: () => _startNewGame(active == 0 ? 1 : active),
         ),
       ],
     );
@@ -147,9 +165,7 @@ class _Header extends StatelessWidget {
           children: [
             const AppLogo(),
             const SizedBox(width: 8),
-            Expanded(
-              child: Text('Sudokuu', style: theme.textTheme.titleLarge),
-            ),
+            Expanded(child: Text('Sudokuu', style: theme.textTheme.titleLarge)),
             AppIconButton(
               icon: Icons.settings,
               tooltip: 'Pengaturan',
@@ -166,10 +182,7 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Level & Stage',
-                    style: theme.textTheme.headlineMedium,
-                  ),
+                  Text('Level & Stage', style: theme.textTheme.headlineMedium),
                   Text(
                     'Kesulitan Acak • $kStagesPerLevel Stage per Level',
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -272,12 +285,8 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final background = primary
-        ? scheme.primary
-        : scheme.secondaryContainer;
-    final foreground = primary
-        ? scheme.onPrimary
-        : scheme.onSecondaryContainer;
+    final background = primary ? scheme.primary : scheme.secondaryContainer;
+    final foreground = primary ? scheme.onPrimary : scheme.onSecondaryContainer;
 
     return SizedBox(
       width: double.infinity,

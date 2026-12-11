@@ -6,15 +6,18 @@ import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../data/models/game_outcome.dart';
 import '../../../data/models/game_session.dart';
+import '../../../data/models/progress.dart' show TrophyTier;
 import '../../../state/game_controller.dart';
 import '../../../widgets/app_buttons.dart';
 import 'game_finish_action.dart';
 
 /// The label on the primary button of the win sheet.
-String winPrimaryLabel(GameController controller, {required bool levelCompleted}) {
+String winPrimaryLabel(GameController controller) {
   if (controller.mode == GameMode.classic) return 'Main Lagi';
-  if (levelCompleted) {
-    return controller.level >= kLevelCount ? 'Semua Level Selesai' : 'Selesai Level';
+  if (controller.stage >= kStagesPerLevel) {
+    return controller.level >= kLevelCount
+        ? 'Semua Level Selesai'
+        : 'Selesai Level';
   }
   return 'Stage Berikutnya';
 }
@@ -28,19 +31,17 @@ Future<GameFinishAction?> showWinSheet(
   required GameController controller,
   required GameOutcome outcome,
   required bool isStage,
-  required bool levelCompleted,
 }) {
   final isClassic = controller.mode == GameMode.classic;
-  final isCampaignEnd =
-      isStage && levelCompleted && controller.level >= kLevelCount;
+  final isLastStage = isStage && controller.stage >= kStagesPerLevel;
+  final isCampaignEnd = isLastStage && controller.level >= kLevelCount;
   final title = isStage ? 'Stage Selesai!' : 'Permainan Selesai!';
-  final primaryLabel =
-      winPrimaryLabel(controller, levelCompleted: levelCompleted);
+  final primaryLabel = winPrimaryLabel(controller);
   final primaryAction = isClassic
       ? GameFinishAction.next
-      : isCampaignEnd || levelCompleted
-          ? GameFinishAction.back
-          : GameFinishAction.next;
+      : isLastStage
+      ? GameFinishAction.back
+      : GameFinishAction.next;
 
   return _showFinishDialog(
     context,
@@ -51,21 +52,21 @@ Future<GameFinishAction?> showWinSheet(
       return _FinishCard(
         icon: Icons.emoji_events,
         iconBackground: colors?.goldContainer ?? scheme.secondaryContainer,
-        iconForeground:
-            colors?.onGoldContainer ?? scheme.onSecondaryContainer,
+        iconForeground: colors?.onGoldContainer ?? scheme.onSecondaryContainer,
         title: title,
         subtitle: _subtitle(controller, isStage, isCampaignEnd),
         stats: _stats(controller, outcome),
         primaryLabel: primaryLabel,
         primaryIcon: isClassic
             ? Icons.replay
-            : isCampaignEnd || levelCompleted
-                ? Icons.check
-                : Icons.arrow_forward,
+            : isLastStage
+            ? Icons.check
+            : Icons.arrow_forward,
+        trophy: outcome.trophy,
         onPrimary: () => Navigator.of(dialogContext).pop(primaryAction),
         secondaryLabel: 'Kembali',
-        onSecondary: () => Navigator.of(dialogContext)
-            .pop(GameFinishAction.back),
+        onSecondary: () =>
+            Navigator.of(dialogContext).pop(GameFinishAction.back),
         highlight: theme.colorScheme.secondaryContainer,
       );
     },
@@ -73,7 +74,10 @@ Future<GameFinishAction?> showWinSheet(
 }
 
 /// Result card shown after the third mistake.
-Future<GameFinishAction?> showLoseSheet(BuildContext context) {
+Future<GameFinishAction?> showLoseSheet(
+  BuildContext context, {
+  required GameController controller,
+}) {
   return _showFinishDialog(
     context,
     child: (dialogContext) {
@@ -85,6 +89,18 @@ Future<GameFinishAction?> showLoseSheet(BuildContext context) {
         iconForeground: scheme.onErrorContainer,
         title: 'Permainan Berakhir',
         subtitle: 'Kesempatan habis. Coba lagi dan tetap teliti!',
+        stats: [
+          (
+            label: 'Waktu',
+            value: formatDuration(controller.elapsedSeconds),
+            gold: false,
+          ),
+          (
+            label: 'Kesalahan',
+            value: '${controller.mistakes} / $kMaxMistakes',
+            gold: false,
+          ),
+        ],
         primaryLabel: 'Coba Lagi',
         primaryIcon: Icons.refresh,
         onPrimary: () =>
@@ -168,6 +184,7 @@ class _FinishCard extends StatelessWidget {
     required this.onSecondary,
     required this.highlight,
     this.stats = const [],
+    this.trophy,
   });
 
   final IconData icon;
@@ -182,11 +199,13 @@ class _FinishCard extends StatelessWidget {
   final String secondaryLabel;
   final VoidCallback onSecondary;
   final Color highlight;
+  final TrophyTier? trophy;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>();
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -219,6 +238,43 @@ class _FinishCard extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
+            if (trophy != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: colors?.goldContainer ?? scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(kRadiusLg),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.emoji_events,
+                      size: 20,
+                      color:
+                          colors?.onGoldContainer ??
+                          scheme.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Piala ${trophy!.label} diraih!',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color:
+                              colors?.onGoldContainer ??
+                              scheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (stats.isNotEmpty) ...[
               const SizedBox(height: 20),
               Container(
@@ -248,7 +304,7 @@ class _FinishCard extends StatelessWidget {
                                 style: AppTextStyles.mono.copyWith(
                                   color: stat.gold
                                       ? (theme.extension<AppColors>()?.gold ??
-                                          scheme.tertiary)
+                                            scheme.tertiary)
                                       : scheme.onSurface,
                                 ),
                               ),
@@ -274,5 +330,3 @@ class _FinishCard extends StatelessWidget {
     );
   }
 }
-
-

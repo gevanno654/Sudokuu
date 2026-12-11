@@ -22,7 +22,7 @@ class StageGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final completed = progress.completedStages(level);
     final unlocked = progress.isLevelUnlocked(level);
-    final active = unlocked && completed < kStagesPerLevel ? completed + 1 : 0;
+    final active = progress.activeStage(level);
 
     return GridView.count(
       crossAxisCount: 5,
@@ -38,7 +38,9 @@ class StageGrid extends StatelessWidget {
             stage: stage,
             completed: stage <= completed,
             active: stage == active,
-            onTap: unlocked && stage <= active ? () => onStageTap(stage) : null,
+            onTap: unlocked && (stage <= completed || stage == active)
+                ? () => onStageTap(stage)
+                : null,
           ),
       ],
     );
@@ -64,7 +66,8 @@ class _StageTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.extension<AppColors>();
     final scheme = theme.colorScheme;
-    final successContainer = colors?.successContainer ?? scheme.secondaryContainer;
+    final successContainer =
+        colors?.successContainer ?? scheme.secondaryContainer;
     final onSuccessContainer =
         colors?.onSuccessContainer ?? scheme.onSecondaryContainer;
 

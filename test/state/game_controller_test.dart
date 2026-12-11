@@ -118,4 +118,36 @@ void main() {
     expect(s.mistakes, 1);
     expect(s.hintsLeft, 3);
   });
+
+  test('re-entering the same wrong digit does not add a mistake', () {
+    final c = GameController(session: fixtureSession());
+    c.selectCell(2);
+    c.inputNumber(9);
+    expect(c.mistakes, 1);
+    c.inputNumber(9);
+    expect(c.mistakes, 1);
+    c.inputNumber(8);
+    expect(c.mistakes, 2);
+    expect(c.entries[2], 8);
+  });
+
+  test('applySettings changes rules without resetting the board', () {
+    final solution = List<int>.filled(81, 1)
+      ..[0] = 5
+      ..[1] = 3
+      ..[10] = 4;
+    final c = GameController(
+      session: fixtureSession(solution: solution),
+      settings: const Settings(autoClearNotes: false),
+    );
+    c.selectCell(2);
+    c.toggleNotesMode();
+    c.inputNumber(4);
+    c.toggleNotesMode();
+    c.applySettings(const Settings(autoClearNotes: true));
+    c.selectCell(10);
+    c.inputNumber(4);
+    expect(c.notesFor(2), isEmpty);
+    expect(c.entries[10], 4);
+  });
 }

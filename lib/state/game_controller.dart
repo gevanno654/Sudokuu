@@ -14,24 +14,24 @@ class GameController extends ChangeNotifier {
     required GameSession session,
     Settings settings = const Settings(),
     FeedbackService feedback = const NoopFeedbackService(),
-  })  : _settings = settings,
-        _feedback = feedback,
-        _mode = session.mode,
-        _level = session.level,
-        _stage = session.stage,
-        _difficulty = session.difficulty,
-        puzzle = List<int>.of(session.puzzle),
-        solution = List<int>.of(session.solution),
-        _board = List<int>.generate(
-          81,
-          (index) => session.puzzle[index] != 0
-              ? session.puzzle[index]
-              : session.entries[index],
-        ),
-        _notes = List<int>.of(session.notes),
-        _mistakes = session.mistakes,
-        _hintsLeft = session.hintsLeft,
-        _elapsedSeconds = session.elapsedSeconds;
+  }) : _settings = settings,
+       _feedback = feedback,
+       _mode = session.mode,
+       _level = session.level,
+       _stage = session.stage,
+       _difficulty = session.difficulty,
+       puzzle = List<int>.of(session.puzzle),
+       solution = List<int>.of(session.solution),
+       _board = List<int>.generate(
+         81,
+         (index) => session.puzzle[index] != 0
+             ? session.puzzle[index]
+             : session.entries[index],
+       ),
+       _notes = List<int>.of(session.notes),
+       _mistakes = session.mistakes,
+       _hintsLeft = session.hintsLeft,
+       _elapsedSeconds = session.elapsedSeconds;
 
   final List<int> puzzle;
   final List<int> solution;
@@ -39,7 +39,7 @@ class GameController extends ChangeNotifier {
   /// Effective board: givens plus player digits.
   final List<int> _board;
   final List<int> _notes;
-  final Settings _settings;
+  Settings _settings;
   final FeedbackService _feedback;
   final GameMode _mode;
   final int _level;
@@ -71,9 +71,7 @@ class GameController extends ChangeNotifier {
   bool isGiven(int index) => puzzle[index] != 0;
 
   bool isWrong(int index) =>
-      !isGiven(index) &&
-      _board[index] != 0 &&
-      _board[index] != solution[index];
+      !isGiven(index) && _board[index] != 0 && _board[index] != solution[index];
 
   bool isSelected(int index) => _selectedIndex == index;
 
@@ -90,17 +88,9 @@ class GameController extends ChangeNotifier {
   }
 
   List<int> notesFor(int index) => [
-        for (var digit = 1; digit <= 9; digit++)
-          if ((_notes[index] & (1 << (digit - 1))) != 0) digit,
-      ];
-
-  int get emptyCount {
-    var empty = 0;
-    for (var i = 0; i < 81; i++) {
-      if (_valueAt(i) == 0) empty++;
-    }
-    return empty;
-  }
+    for (var digit = 1; digit <= 9; digit++)
+      if ((_notes[index] & (1 << (digit - 1))) != 0) digit,
+  ];
 
   void selectCell(int index) {
     if (index < 0 || index >= 81 || _status != GameStatus.playing) return;
@@ -113,6 +103,13 @@ class GameController extends ChangeNotifier {
   void toggleNotesMode() {
     if (_status != GameStatus.playing) return;
     _notesMode = !_notesMode;
+    notifyListeners();
+  }
+
+  /// Applies new preferences without losing the current game.
+  void applySettings(Settings settings) {
+    if (settings == _settings) return;
+    _settings = settings;
     notifyListeners();
   }
 
@@ -130,6 +127,10 @@ class GameController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+
+    // Re-entering the same digit changes nothing, so it must not count as a
+    // second mistake: a mistake is counted once per placed digit.
+    if (_board[index] == number) return;
 
     _board[index] = number;
     _notes[index] = 0;
@@ -221,9 +222,7 @@ class GameController extends ChangeNotifier {
       difficulty: _difficulty,
       puzzle: List<int>.of(puzzle),
       solution: List<int>.of(solution),
-      entries: [
-        for (var i = 0; i < 81; i++) puzzle[i] == 0 ? _board[i] : 0,
-      ],
+      entries: [for (var i = 0; i < 81; i++) puzzle[i] == 0 ? _board[i] : 0],
       notes: List<int>.of(_notes),
       elapsedSeconds: _elapsedSeconds,
       mistakes: _mistakes,

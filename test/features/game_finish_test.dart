@@ -15,7 +15,9 @@ void main() {
   testWidgets('notes badge toggles and hint count decrements', (tester) async {
     final c = GameController(session: fixtureSession());
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: ToolsRow(controller: c))),
+      MaterialApp(
+        home: Scaffold(body: ToolsRow(controller: c)),
+      ),
     );
     expect(find.text('OFF'), findsOneWidget);
     await tester.tap(find.text('Catatan'));
@@ -27,7 +29,9 @@ void main() {
     expect(find.text('2'), findsOneWidget);
   });
 
-  testWidgets('pause sheet shows difficulty, time, and mistakes', (tester) async {
+  testWidgets('pause sheet shows difficulty, time, and mistakes', (
+    tester,
+  ) async {
     final c = GameController(session: fixtureSession(mistakes: 1));
     await tester.pumpWidget(
       MaterialApp(
@@ -119,7 +123,9 @@ void main() {
     expect(app.session?.stage, 2);
   });
 
-  testWidgets('third mistake shows the lose sheet and retry restarts', (tester) async {
+  testWidgets('third mistake shows the lose sheet and retry restarts', (
+    tester,
+  ) async {
     final app = await testApp();
     final session = fixtureSession(
       mode: GameMode.stage,
@@ -138,6 +144,19 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('num-9')));
     await tester.pumpAndSettle();
     expect(find.text('Permainan Berakhir'), findsOneWidget);
+    final dialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('Waktu')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text('Kesalahan')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text('3 / 3')),
+      findsOneWidget,
+    );
     expect(app.session, isNull);
 
     await tester.tap(find.text('Coba Lagi'));
@@ -145,5 +164,89 @@ void main() {
     expect(find.text('Permainan Berakhir'), findsNothing);
     expect(app.session?.stage, 5);
     expect(app.session?.mistakes, 0);
+  });
+
+  testWidgets('winning stage 30 celebrates the trophy and does not start '
+      'stage 31', (tester) async {
+    final app = await testApp();
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.from(solution)..[4] = 0;
+    final session = fixtureSession(
+      mode: GameMode.stage,
+      level: 1,
+      stage: 30,
+      puzzle: puzzle,
+      solution: solution,
+    );
+    await app.saveSession(session);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: MaterialApp(home: GameScreen(session: session)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('cell-4')));
+    await tester.tap(find.byKey(const ValueKey('num-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stage Selesai!'), findsOneWidget);
+    expect(find.text('Selesai Level'), findsOneWidget);
+    expect(find.text('Piala Perunggu diraih!'), findsOneWidget);
+    expect(find.text('Stage Berikutnya'), findsNothing);
+
+    await tester.tap(find.text('Selesai Level'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stage Selesai!'), findsNothing);
+    expect(app.session, isNull);
+    expect(app.progress.completedStages(1), 30);
+    expect(app.progress.isLevelComplete(1), isTrue);
+  });
+
+  testWidgets(
+    'backgrounding pauses and returning resumes an auto-paused game',
+    (tester) async {
+      final app = await testApp();
+      final session = await app.startClassic(Difficulty.medium);
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: app,
+          child: MaterialApp(home: GameScreen(session: session)),
+        ),
+      );
+      final state = tester.state<GameScreenState>(find.byType(GameScreen));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(state.controller.isPaused, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(state.controller.isPaused, isFalse);
+
+      state.controller.pause();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(
+        state.controller.isPaused,
+        isTrue,
+        reason: 'a manual pause must survive returning to the app',
+      );
+    },
+  );
+
+  testWidgets('a move is saved immediately', (tester) async {
+    final app = await testApp();
+    final session = await app.startClassic(Difficulty.medium);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: MaterialApp(home: GameScreen(session: session)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('cell-2')));
+    await tester.tap(find.byKey(const ValueKey('num-1')));
+    await tester.pump();
+    expect(app.session?.entries[2], 1);
   });
 }

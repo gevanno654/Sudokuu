@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import '../../core/app_constants.dart';
 import '../../core/formatters.dart';
 import '../../data/models/game_session.dart';
+import '../../data/models/progress.dart';
 import '../../state/app_state.dart';
 import '../../widgets/app_icon_button.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/loading_overlay.dart';
 import '../game/game_screen.dart';
 import '../settings/settings_screen.dart';
 import 'difficulty_sheet.dart';
@@ -30,7 +32,8 @@ class HomeTab extends StatelessWidget {
       final confirmed = await showConfirmDialog(
         context,
         title: 'Ganti permainan tersimpan?',
-        message: 'Permainan yang tersimpan akan diganti dengan permainan baru. '
+        message:
+            'Permainan yang tersimpan akan diganti dengan permainan baru. '
             'Progres permainan lama tidak bisa dikembalikan.',
         confirmLabel: 'Ganti',
       );
@@ -53,6 +56,12 @@ class HomeTab extends StatelessWidget {
     );
   }
 
+  /// The stored month owns the points, so it also owns the label.
+  String _monthLabel(Progress progress, AppState app) {
+    final stored = monthLabelFromKey(progress.pointsMonth);
+    return stored.isEmpty ? monthLabel(app.now) : stored;
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
@@ -67,9 +76,7 @@ class HomeTab extends StatelessWidget {
           children: [
             const AppLogo(),
             const SizedBox(width: 8),
-            Expanded(
-              child: Text('Sudokuu', style: theme.textTheme.titleLarge),
-            ),
+            Expanded(child: Text('Sudokuu', style: theme.textTheme.titleLarge)),
             AppIconButton(
               icon: Icons.settings,
               tooltip: 'Pengaturan',
@@ -83,7 +90,7 @@ class HomeTab extends StatelessWidget {
         PointsCard(
           monthlyPoints: progress.monthlyPoints,
           trophyCount: progress.trophyCount,
-          month: monthLabel(app.now),
+          month: _monthLabel(progress, app),
         ),
         const SizedBox(height: 16),
         SavedSessionCard(
