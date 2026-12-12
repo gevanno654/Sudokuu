@@ -107,8 +107,13 @@ class _LevelsTabState extends State<LevelsTab> {
     final unlocked = progress.isLevelUnlocked(level);
     final active = progress.activeStage(level);
     final session = app.session;
-    final continuing =
-        session != null && active != 0 && _continuesSession(session, active);
+    final continuingStage =
+        session != null &&
+            session.mode == GameMode.stage &&
+            session.level == level
+        ? session.stage
+        : 0;
+    final continuing = unlocked && continuingStage != 0;
 
     return Column(
       children: [
@@ -141,8 +146,8 @@ class _LevelsTabState extends State<LevelsTab> {
           continuing: continuing,
           unlocked: unlocked,
           levelComplete: progress.isLevelComplete(level),
-          activeStage: active,
-          onContinue: continuing ? () => _resume(session) : null,
+          activeStage: continuingStage,
+          onContinue: continuing ? () => _resume(session!) : null,
           onStart: () => _startNewGame(active == 0 ? 1 : active),
         ),
       ],

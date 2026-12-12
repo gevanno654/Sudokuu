@@ -125,13 +125,17 @@ class _ButtonLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (icon == null) return Text(label);
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(label),
+    );
+    if (icon == null) return text;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 20),
         const SizedBox(width: 8),
-        Text(label),
+        Flexible(child: text),
       ],
     );
   }

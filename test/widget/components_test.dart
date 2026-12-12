@@ -25,6 +25,29 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('long button labels scale instead of overflowing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 180,
+              child: PrimaryButton(
+                label: 'Semua Level Selesai Sekarang',
+                icon: Icons.check,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Semua Level Selesai Sekarang'), findsOneWidget);
+  });
+
   testWidgets('bottom nav reports the selected index', (tester) async {
     var index = 0;
     await tester.pumpWidget(

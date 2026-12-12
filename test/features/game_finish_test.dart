@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:sudokuu/core/app_constants.dart';
 import 'package:sudokuu/data/models/difficulty.dart';
 import 'package:sudokuu/data/models/game_session.dart';
+import 'package:sudokuu/data/models/progress.dart';
+import 'package:sudokuu/data/models/settings.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
 import 'package:sudokuu/features/game/widgets/pause_sheet.dart';
 import 'package:sudokuu/features/game/widgets/tools_row.dart';
@@ -248,5 +251,98 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('num-1')));
     await tester.pump();
     expect(app.session?.entries[2], 1);
+  });
+
+  testWidgets('settings changed while playing apply to the running board', (
+    tester,
+  ) async {
+    final app = await testApp();
+    final entries = List<int>.filled(81, 0)
+      ..[2] = 4
+      ..[10] = 4;
+    final session = fixtureSession(entries: entries);
+    await app.saveSession(session);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: MaterialApp(home: GameScreen(session: session)),
+      ),
+    );
+    final state = tester.state<GameScreenState>(find.byType(GameScreen));
+    state.controller.selectCell(2);
+    expect(state.controller.isSameValue(10), isTrue);
+
+    await app.updateSettings(const Settings(highlightSame: false));
+    await tester.pump();
+    expect(state.controller.isSameValue(10), isFalse);
+  });
+
+  testWidgets('replaying a completed stage 30 shows no trophy and returns', (
+    tester,
+  ) async {
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 30},
+      ),
+    );
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.from(solution)..[4] = 0;
+    final session = fixtureSession(
+      mode: GameMode.stage,
+      level: 1,
+      stage: 30,
+      puzzle: puzzle,
+      solution: solution,
+    );
+    await app.saveSession(session);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: MaterialApp(home: GameScreen(session: session)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('cell-4')));
+    await tester.tap(find.byKey(const ValueKey('num-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selesai Level'), findsOneWidget);
+    expect(find.text('Piala Perunggu diraih!'), findsNothing);
+    expect(find.text('Stage Berikutnya'), findsNothing);
+
+    await tester.tap(find.text('Selesai Level'));
+    await tester.pumpAndSettle();
+    expect(app.session, isNull);
+    expect(app.progress.completedStages(1), 30);
+  });
+
+  testWidgets('finishing level 10000 shows the end-of-campaign label', (
+    tester,
+  ) async {
+    final app = await testApp();
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.from(solution)..[4] = 0;
+    final session = fixtureSession(
+      mode: GameMode.stage,
+      level: kLevelCount,
+      stage: kStagesPerLevel,
+      puzzle: puzzle,
+      solution: solution,
+    );
+    await app.saveSession(session);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: MaterialApp(home: GameScreen(session: session)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('cell-4')));
+    await tester.tap(find.byKey(const ValueKey('num-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Semua Level Selesai'), findsOneWidget);
+    expect(find.text('Piala Berlian diraih!'), findsOneWidget);
+    expect(find.text('Selesai Level'), findsNothing);
   });
 }

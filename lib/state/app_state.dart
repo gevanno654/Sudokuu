@@ -156,11 +156,7 @@ class AppState extends ChangeNotifier {
     GameSession session, {
     required bool won,
   }) async {
-    var outcome = const GameOutcome(
-      pointsAwarded: 0,
-      levelCompleted: false,
-      trophy: null,
-    );
+    var outcome = const GameOutcome(pointsAwarded: 0, trophy: null);
 
     if (won) {
       if (session.mode == GameMode.stage) {
@@ -173,14 +169,12 @@ class AppState extends ChangeNotifier {
         _progress = completion.progress;
         outcome = GameOutcome(
           pointsAwarded: completion.pointsAwarded,
-          levelCompleted: completion.levelCompleted,
           trophy: completion.trophy,
         );
       } else {
         _progress = _progress.addClassicPoints(session.difficulty, now);
         outcome = GameOutcome(
           pointsAwarded: session.difficulty.points,
-          levelCompleted: false,
           trophy: null,
         );
       }

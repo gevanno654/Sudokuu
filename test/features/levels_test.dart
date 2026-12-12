@@ -153,15 +153,54 @@ void main() {
         child: const MaterialApp(home: Scaffold(body: LevelsTab())),
       ),
     );
+    await tester.ensureVisible(find.byKey(const ValueKey('stage-14')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('stage-14')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    expect(find.text('Ganti permainan tersimpan?'), findsNothing);
     expect(find.byType(GameScreen), findsOneWidget);
     expect(find.text('01:15'), findsOneWidget);
     expect(app.session?.stage, 14);
     expect(app.session?.mistakes, 2);
     expect(app.session?.elapsedSeconds, 75);
+  });
+
+  testWidgets('a saved replay in a finished level still offers continue', (
+    tester,
+  ) async {
+    final saved = fixtureSession(
+      mode: GameMode.stage,
+      level: 1,
+      stage: 5,
+      elapsedSeconds: 12,
+    );
+    final app = await testApp(
+      progress: const Progress(
+        monthlyPoints: 0,
+        pointsMonth: '2026-12',
+        completedByLevel: {1: 30},
+      ),
+      session: saved,
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+      ),
+    );
+    // Progress.currentLevel is 2, so step back to the finished level.
+    await tester.tap(find.byTooltip('Level sebelumnya'));
+    await tester.pump();
+
+    expect(find.text('Lanjutkan Permainan (Stage 5)'), findsOneWidget);
+    await tester.tap(find.text('Lanjutkan Permainan (Stage 5)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(app.session?.stage, 5);
+    expect(app.session?.elapsedSeconds, 12);
   });
 
   testWidgets('new game over the saved session asks for confirmation', (
