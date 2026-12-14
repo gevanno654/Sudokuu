@@ -1,13 +1,73 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_colors.dart';
 import '../../../core/app_theme.dart';
 import '../../../state/game_controller.dart';
 
 /// 9x9 board with block separators, selection, peers, and same-value hints.
-class SudokuBoard extends StatelessWidget {
+class SudokuBoard extends StatefulWidget {
   const SudokuBoard({super.key, required this.controller});
 
   final GameController controller;
+
+  @override
+  State<SudokuBoard> createState() => _SudokuBoardState();
+}
+
+class _SudokuBoardState extends State<SudokuBoard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flash;
+  Set<int> _flashCells = const {};
+  int _seenFlashEvent = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _seenFlashEvent = widget.controller.flashEvent;
+    _flashCells = widget.controller.flashCells;
+    _flash = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    )..value = 1;
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant SudokuBoard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      _seenFlashEvent = widget.controller.flashEvent;
+      _flashCells = widget.controller.flashCells;
+      _flash.value = 1;
+      widget.controller.addListener(_onControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    _flash.dispose();
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    final event = widget.controller.flashEvent;
+    if (event == _seenFlashEvent) return;
+    _seenFlashEvent = event;
+    _flashCells = widget.controller.flashCells;
+    _flash.forward(from: 0);
+  }
+
+  /// Full flash for the first 85% of the second, then a linear fade.
+  double get _flashStrength {
+    if (_flashCells.isEmpty) return 0;
+    final t = _flash.value;
+    const hold = 0.85;
+    if (t < hold) return 1;
+    if (t >= 1) return 0;
+    return (1 - (t - hold) / (1 - hold)).clamp(0.0, 1.0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +81,9 @@ class SudokuBoard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: AnimatedBuilder(
-          animation: controller,
+          animation: Listenable.merge([widget.controller, _flash]),
           builder: (context, _) {
+            final strength = _flashStrength;
             return Column(
               children: [
                 for (var row = 0; row < 9; row++)
@@ -32,10 +93,14 @@ class SudokuBoard extends StatelessWidget {
                         for (var col = 0; col < 9; col++)
                           Expanded(
                             child: _BoardCell(
-                              controller: controller,
+                              controller: widget.controller,
                               index: row * 9 + col,
                               row: row,
                               col: col,
+                              flashStrength:
+                                  _flashCells.contains(row * 9 + col)
+                                      ? strength
+                                      : 0,
                             ),
                           ),
                       ],
@@ -56,49 +121,56 @@ class _BoardCell extends StatelessWidget {
     required this.index,
     required this.row,
     required this.col,
+    required this.flashStrength,
   });
 
   final GameController controller;
   final int index;
   final int row;
   final int col;
+  final double flashStrength;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final appColors = AppColors.of(context);
 
+    final flashing = flashStrength > 0;
     final selected = controller.isSelected(index);
     final wrong = controller.isWrong(index);
     final sameValue = controller.isSameValue(index);
     final peer = controller.isPeer(index);
 
-    final Color background;
+    final Color normalBackground;
     if (selected) {
-      background = scheme.primary;
+      normalBackground = scheme.primary;
     } else if (wrong) {
-      background = scheme.errorContainer;
+      normalBackground = scheme.errorContainer;
     } else if (sameValue) {
-      background = scheme.secondaryContainer;
+      normalBackground = scheme.secondaryContainer;
     } else if (peer) {
-      background = scheme.surfaceContainerLow;
+      normalBackground = scheme.surfaceContainerLow;
     } else {
-      background = scheme.surfaceContainerLowest;
+      normalBackground = scheme.surfaceContainerLowest;
     }
+    final background = flashing
+        ? Color.lerp(normalBackground, appColors.flashContainer, flashStrength)!
+        : normalBackground;
 
     final value = controller.entries[index];
     final given = controller.isGiven(index);
     final notes = controller.notesFor(index);
 
     Color textColor;
-    if (selected) {
+    if (selected && !flashing) {
       textColor = scheme.onPrimary;
     } else if (wrong) {
       textColor = scheme.error;
     } else if (given) {
       textColor = scheme.onSurface;
     } else {
-      textColor = scheme.primary;
+      textColor = appColors.playerDigit;
     }
 
     final border = Border(
@@ -121,7 +193,8 @@ class _BoardCell extends StatelessWidget {
         style: theme.textTheme.headlineMedium?.copyWith(color: textColor),
       );
     } else if (notes.isNotEmpty) {
-      final noteColor = selected ? scheme.onPrimary : scheme.onSurfaceVariant;
+      final noteColor =
+          selected && !flashing ? scheme.onPrimary : scheme.onSurfaceVariant;
       content = Padding(
         padding: const EdgeInsets.all(1),
         child: Column(
@@ -159,6 +232,7 @@ class _BoardCell extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
+        key: ValueKey('cell-bg-$index'),
         color: background,
         child: InkWell(
           key: ValueKey('cell-$index'),

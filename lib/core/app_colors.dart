@@ -13,6 +13,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.success,
     required this.successContainer,
     required this.onSuccessContainer,
+    required this.playerDigit,
+    required this.flashContainer,
   });
 
   final Color gold;
@@ -21,6 +23,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color success;
   final Color successContainer;
   final Color onSuccessContainer;
+
+  /// Digits the player placed, distinct from givens and error red.
+  final Color playerDigit;
+
+  /// Background of a completed row, column, or box during its flash.
+  final Color flashContainer;
 
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>()!;
@@ -33,6 +41,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? success,
     Color? successContainer,
     Color? onSuccessContainer,
+    Color? playerDigit,
+    Color? flashContainer,
   }) {
     return AppColors(
       gold: gold ?? this.gold,
@@ -41,6 +51,8 @@ class AppColors extends ThemeExtension<AppColors> {
       success: success ?? this.success,
       successContainer: successContainer ?? this.successContainer,
       onSuccessContainer: onSuccessContainer ?? this.onSuccessContainer,
+      playerDigit: playerDigit ?? this.playerDigit,
+      flashContainer: flashContainer ?? this.flashContainer,
     );
   }
 
@@ -55,6 +67,8 @@ class AppColors extends ThemeExtension<AppColors> {
       successContainer: Color.lerp(successContainer, other.successContainer, t)!,
       onSuccessContainer:
           Color.lerp(onSuccessContainer, other.onSuccessContainer, t)!,
+      playerDigit: Color.lerp(playerDigit, other.playerDigit, t)!,
+      flashContainer: Color.lerp(flashContainer, other.flashContainer, t)!,
     );
   }
 }

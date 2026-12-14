@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sudokuu/core/app_constants.dart';
+import 'package:sudokuu/core/app_theme.dart';
 import 'package:sudokuu/data/models/game_session.dart';
 import 'package:sudokuu/data/models/progress.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
@@ -24,7 +25,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     expect(find.byKey(const ValueKey('stage-1')), findsOneWidget);
@@ -46,7 +50,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     expect(find.text('Level 2'), findsOneWidget);
@@ -95,7 +102,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('stage-14')));
@@ -120,7 +130,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('stage-15')));
@@ -150,7 +163,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     await tester.ensureVisible(find.byKey(const ValueKey('stage-14')));
@@ -187,7 +203,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     // Progress.currentLevel is 2, so step back to the finished level.
@@ -223,7 +242,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     expect(find.text('Lanjutkan Permainan (Stage 14)'), findsOneWidget);
@@ -259,7 +281,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('stage-2')));
@@ -285,7 +310,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     expect(find.text('Level 5'), findsOneWidget);
@@ -305,7 +333,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     await tester.tap(find.byTooltip('Level sebelumnya'));
@@ -332,7 +363,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: const MaterialApp(home: Scaffold(body: LevelsTab())),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: LevelsTab()),
+        ),
       ),
     );
     expect(find.text('Level 10000'), findsOneWidget);

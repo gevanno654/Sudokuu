@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sudokuu/core/app_constants.dart';
+import 'package:sudokuu/core/app_theme.dart';
 import 'package:sudokuu/data/models/difficulty.dart';
 import 'package:sudokuu/data/models/game_session.dart';
 import 'package:sudokuu/data/models/progress.dart';
@@ -61,7 +62,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
@@ -85,7 +86,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-2')));
@@ -110,7 +111,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-4')));
@@ -140,7 +141,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-3')));
@@ -185,7 +186,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-4')));
@@ -213,7 +214,7 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
           value: app,
-          child: MaterialApp(home: GameScreen(session: session)),
+          child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
         ),
       );
       final state = tester.state<GameScreenState>(find.byType(GameScreen));
@@ -244,7 +245,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-2')));
@@ -265,7 +266,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     final state = tester.state<GameScreenState>(find.byType(GameScreen));
@@ -300,7 +301,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-4')));
@@ -334,7 +335,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('cell-4')));

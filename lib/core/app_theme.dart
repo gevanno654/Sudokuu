@@ -24,15 +24,24 @@ abstract final class AppTheme {
   static const _success = Color(0xFF15803D);
   static const _successContainer = Color(0xFFDCFCE7);
   static const _onSuccessContainer = Color(0xFF14532D);
+  static const _playerDigit = Color(0xFF2563EB);
+  static const _flashContainer = Color(0xFFD6E4FF);
+  static const _playerDigitDark = Color(0xFF8AB4F8);
+  static const _flashContainerDark = Color(0xFF1E3A5F);
 
-  static final AppColors _semantic = const AppColors(
-    gold: _gold,
-    goldContainer: _goldContainer,
-    onGoldContainer: _onGoldContainer,
-    success: _success,
-    successContainer: _successContainer,
-    onSuccessContainer: _onSuccessContainer,
-  );
+  static AppColors _semantic(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    return AppColors(
+      gold: _gold,
+      goldContainer: _goldContainer,
+      onGoldContainer: _onGoldContainer,
+      success: _success,
+      successContainer: _successContainer,
+      onSuccessContainer: _onSuccessContainer,
+      playerDigit: dark ? _playerDigitDark : _playerDigit,
+      flashContainer: dark ? _flashContainerDark : _flashContainer,
+    );
+  }
 
   static final ThemeData light = _build(
     brightness: Brightness.light,
@@ -116,7 +125,7 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       fontFamily: 'InstrumentSans',
-      extensions: <ThemeExtension<dynamic>>[_semantic],
+      extensions: <ThemeExtension<dynamic>>[_semantic(brightness)],
       textTheme: TextTheme(
         displayLarge: _style('Mulish', 40, 46, 800),
         displayMedium: _style('Mulish', 32, 38, 800),

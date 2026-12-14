@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:sudokuu/core/app_theme.dart';
 import 'package:sudokuu/data/models/difficulty.dart';
 import 'package:sudokuu/data/models/progress.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
@@ -24,6 +25,7 @@ void main() {
       ChangeNotifierProvider.value(
         value: app,
         child: MaterialApp(
+          theme: AppTheme.light,
           home: Scaffold(body: HomeTab(onOpenLevels: () {})),
         ),
       ),
@@ -41,6 +43,7 @@ void main() {
       ChangeNotifierProvider.value(
         value: app,
         child: MaterialApp(
+          theme: AppTheme.light,
           home: Scaffold(body: HomeTab(onOpenLevels: () {})),
         ),
       ),
@@ -61,6 +64,7 @@ void main() {
       ChangeNotifierProvider.value(
         value: app,
         child: MaterialApp(
+          theme: AppTheme.light,
           home: Scaffold(body: HomeTab(onOpenLevels: () {})),
         ),
       ),

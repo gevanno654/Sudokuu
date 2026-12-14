@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:sudokuu/core/app_colors.dart';
+import 'package:sudokuu/core/app_theme.dart';
 import 'package:sudokuu/data/models/difficulty.dart';
+import 'package:sudokuu/data/models/settings.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
 import 'package:sudokuu/features/game/widgets/status_strip.dart';
+import 'package:sudokuu/features/game/widgets/sudoku_board.dart';
 import 'package:sudokuu/state/game_controller.dart';
 
 import '../helpers/fixtures.dart';
@@ -16,7 +20,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     expect(find.byKey(const ValueKey('cell-0')), findsOneWidget);
@@ -34,7 +38,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     final state = tester.state<GameScreenState>(find.byType(GameScreen));
@@ -52,7 +56,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     expect(find.text('00:42'), findsOneWidget);
@@ -65,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(home: GameScreen(session: session)),
+        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
       ),
     );
     final state = tester.state<GameScreenState>(find.byType(GameScreen));
@@ -82,5 +86,61 @@ void main() {
     );
     expect(find.text('1 / 3'), findsOneWidget);
     expect(find.text('00:00'), findsOneWidget);
+  });
+
+  testWidgets('player digits use the player color while givens stay neutral',
+      (tester) async {
+    final entries = List<int>.filled(81, 0)..[2] = 1;
+    final controller = GameController(session: fixtureSession(entries: entries));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SudokuBoard(controller: controller)),
+      ),
+    );
+    final context = tester.element(find.byType(SudokuBoard));
+    final text = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const ValueKey('cell-2')),
+        matching: find.text('1'),
+      ),
+    );
+    expect(text.style?.color, AppColors.of(context).playerDigit);
+  });
+
+  testWidgets('a completed unit flashes then returns to normal', (tester) async {
+    // Row 0 is one cell short; filling it does not win the game.
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.filled(81, 0);
+    for (var col = 1; col < 9; col++) {
+      puzzle[col] = 1;
+    }
+    final controller = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+      settings: const Settings(highlightSame: false),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SudokuBoard(controller: controller)),
+      ),
+    );
+    controller.selectCell(0);
+    controller.inputNumber(1);
+    await tester.pump(const Duration(milliseconds: 100));
+    final context = tester.element(find.byType(SudokuBoard));
+    final flashMaterial = tester.widget<Material>(
+      find.byKey(const ValueKey('cell-bg-1')),
+    );
+    expect(flashMaterial.color, AppColors.of(context).flashContainer);
+    await tester.pump(const Duration(milliseconds: 1100));
+    final normalMaterial = tester.widget<Material>(
+      find.byKey(const ValueKey('cell-bg-1')),
+    );
+    // Cell 1 is a peer of the still-selected cell 0.
+    expect(
+      normalMaterial.color,
+      Theme.of(context).colorScheme.surfaceContainerLow,
+    );
   });
 }
