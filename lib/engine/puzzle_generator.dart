@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../data/models/difficulty.dart';
+import 'logical_solver.dart';
 import 'sudoku_engine.dart';
 
 /// A puzzle with its solution and target difficulty.
@@ -28,7 +29,8 @@ class PuzzleGenerator {
     required int seed,
     int maxAttempts = 12,
   }) {
-    GeneratedPuzzle? best;
+    GeneratedPuzzle? fallback;
+    final candidates = <GeneratedPuzzle>[];
     final attempts = maxAttempts < 1 ? 1 : maxAttempts;
 
     for (var attempt = 0; attempt < attempts; attempt++) {
@@ -56,15 +58,41 @@ class PuzzleGenerator {
         solution: solution,
         difficulty: difficulty,
       );
-      if (remaining >= difficulty.givensMin &&
-          remaining <= difficulty.givensMax) {
-        return puzzle;
+      if (fallback == null || puzzle.givensCount < fallback.givensCount) {
+        fallback = puzzle;
       }
-      if (best == null || puzzle.givensCount < best.givensCount) {
-        best = puzzle;
+      if (remaining < difficulty.givensMin ||
+          remaining > difficulty.givensMax) {
+        continue;
+      }
+      candidates.add(puzzle);
+      final score = LogicalSolver.basicLogicSolvedCount(givens);
+      if (score >= 81 - remaining) {
+        return puzzle;
       }
     }
 
-    return best!;
+    if (candidates.isEmpty) return fallback!;
+    return pickEasiest(candidates, fallback!);
+  }
+
+  /// Picks the candidate with the most cells solvable by basic logic.
+  ///
+  /// Ties keep the earlier candidate; an empty list returns [fallback].
+  static GeneratedPuzzle pickEasiest(
+    List<GeneratedPuzzle> candidates,
+    GeneratedPuzzle fallback,
+  ) {
+    if (candidates.isEmpty) return fallback;
+    var best = candidates.first;
+    var bestScore = LogicalSolver.basicLogicSolvedCount(best.givens);
+    for (var i = 1; i < candidates.length; i++) {
+      final score = LogicalSolver.basicLogicSolvedCount(candidates[i].givens);
+      if (score > bestScore) {
+        best = candidates[i];
+        bestScore = score;
+      }
+    }
+    return best;
   }
 }

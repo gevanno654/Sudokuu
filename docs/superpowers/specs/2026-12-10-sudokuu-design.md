@@ -66,8 +66,8 @@ Karena hanya pendekatan 1 yang masuk akal pada skala 10.000 level, desain ini me
 - Bobot: **Sedang 20%, Sulit 40%, Ahli 40%**.
 - Kesulitan ditentukan deterministik dari seed `(level, stage)` sehingga stage yang sama selalu punya kesulitan dan puzzle yang sama.
 - Jumlah angka awal: target Sedang 32, Sulit 27, Ahli 23, dengan rentang yang dapat diterima **Sedang 32–36, Sulit 27–31, Ahli 23–26**.
-- Generator menghapus sel dari solusi penuh sambil menjaga solusi unik. Bila target belum tercapai, generator mengulang dengan grid solusi baru, maksimal 12 percobaan deterministik; puzzle pertama yang unik dan masuk rentang dipakai. Label kesulitan selalu mengikuti undian, bukan hasil rating tambahan.
-- Bila 12 percobaan habis tanpa hasil dalam rentang, puzzle unik dengan angka awal paling sedikit dipakai dan dicatat sebagai kasus langka. Target performa < 8 detik di perangkat umum; tidak ada pemotongan berbasis jam agar stage yang sama selalu menghasilkan puzzle yang sama.
+- Generator menghapus sel dari solusi penuh sambil menjaga solusi unik. Bila target belum tercapai, generator mengulang dengan grid solusi baru, maksimal 12 percobaan deterministik. Setiap kandidat yang unik dan masuk rentang dinilai dengan solver logika dasar (*naked single* + *hidden single*): kandidat dengan jumlah sel kosong terbanyak yang bisa diisi tanpa menebak dipilih; bila seri, kandidat yang lebih awal dipakai. Pencarian berhenti lebih awal hanya bila ada kandidat yang seluruh sel kosongnya bisa diisi dengan logika dasar. Label kesulitan selalu mengikuti undian, bukan hasil rating tambahan.
+- Bila 12 percobaan habis tanpa hasil dalam rentang, puzzle unik dengan angka awal paling sedikit dipakai dan dicatat sebagai kasus langka. Target performa < 8 detik di perangkat umum; pengukuran debug pada 12 seed per kesulitan menunjukkan waktu maksimum 34 ms (Ahli), sehingga batas 12 percobaan dipertahankan. Tidak ada pemotongan berbasis jam agar stage yang sama selalu menghasilkan puzzle yang sama.
 - Mode klasik memakai kesulitan pilihan pemain dengan target dan rentang yang sama, tetapi puzzle acak baru setiap permainan.
 
 ### 7.3 Piala
@@ -201,7 +201,7 @@ Session  { mode (classic|stage), level, stage, difficulty, puzzle (81 char),
 
 ## 11. Pengujian dan verifikasi
 
-- Unit test engine: solver menyelesaikan puzzle valid; generator menghasilkan solusi unik; jumlah angka awal berada dalam rentang kesulitannya; determinisme seed; distribusi kesulitan 20/40/40 dalam toleransi statistik; tidak pernah Mudah.
+- Unit test engine: solver menyelesaikan puzzle valid; generator menghasilkan solusi unik; jumlah angka awal berada dalam rentang kesulitannya; determinisme seed; distribusi kesulitan 20/40/40 dalam toleransi statistik; tidak pernah Mudah; solver logika dasar menghitung sel yang bisa diisi tanpa menebak; pemilihan kandidat memilih skor termudah dan deterministik.
 - Unit test aturan: validasi baris/kolom/blok, deteksi selesai, penghitungan kesalahan, auto-clear catatan, hadiah poin sekali per stage, reset poin bulanan, tingkat piala per rentang level.
 - Widget test: splash → Beranda, pilih kesulitan membuka sheet, grid 30 stage, papan 9×9 merender 81 sel, pengaturan mengubah tema.
 - Build: `flutter analyze` bersih, `flutter test` lulus, `flutter build apk --debug` sukses. Bila emulator tersedia, jalankan smoke test manual.

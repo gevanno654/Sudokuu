@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sudokuu/data/models/difficulty.dart';
+import 'package:sudokuu/engine/logical_solver.dart';
 import 'package:sudokuu/engine/puzzle_generator.dart';
 import 'package:sudokuu/engine/sudoku_engine.dart';
 
@@ -32,5 +35,32 @@ void main() {
     );
     expect(SudokuEngine.countSolutions(List.of(p.givens), limit: 2), 1);
     expect(p.givensCount, lessThanOrEqualTo(81));
+  });
+
+  test('pickEasiest prefers the candidate with more basic-logic cells', () {
+    final solution = SudokuEngine.generateSolution(Random(3));
+    final almostFull = List<int>.of(solution);
+    for (final i in [1, 2, 3, 4, 5]) {
+      almostFull[i] = 0;
+    }
+    final easy = GeneratedPuzzle(
+      givens: almostFull,
+      solution: solution,
+      difficulty: Difficulty.expert,
+    );
+    final hard = GeneratedPuzzle(
+      givens: List<int>.filled(81, 0)..[0] = solution[0],
+      solution: solution,
+      difficulty: Difficulty.expert,
+    );
+    expect(PuzzleGenerator.pickEasiest([hard, easy], hard), same(easy));
+    expect(PuzzleGenerator.pickEasiest([], hard), same(hard));
+  });
+
+  test('a generated puzzle reports a valid basic-logic score', () {
+    final p = PuzzleGenerator.generate(difficulty: Difficulty.expert, seed: 7);
+    final score = LogicalSolver.basicLogicSolvedCount(p.givens);
+    expect(score, greaterThanOrEqualTo(0));
+    expect(score, lessThanOrEqualTo(81 - p.givensCount));
   });
 }
