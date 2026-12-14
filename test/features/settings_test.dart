@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sudokuu/core/formatters.dart';
-import 'package:sudokuu/features/settings/how_to_play_sheet.dart';
 import 'package:sudokuu/features/settings/settings_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -29,22 +28,17 @@ void main() {
     expect(app.settings.darkMode, isTrue);
   });
 
-  testWidgets('how-to sheet lists the rules', (tester) async {
+  testWidgets('settings no longer offer auto-clear or how-to-play', (tester) async {
+    final app = await testApp();
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showHowToPlaySheet(context),
-              child: const Text('open'),
-            ),
-          ),
-        ),
+      ChangeNotifierProvider.value(
+        value: app,
+        child: const MaterialApp(home: SettingsScreen()),
       ),
     );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    expect(find.text('Cara Bermain Sudoku'), findsOneWidget);
-    expect(find.textContaining('1–9'), findsOneWidget);
+    expect(find.text('Hapus Catatan Otomatis'), findsNothing);
+    expect(find.text('Cara Bermain Sudoku'), findsNothing);
+    expect(find.text('Sorot Angka Sama'), findsOneWidget);
+    expect(find.text('Versi Aplikasi'), findsOneWidget);
   });
 }

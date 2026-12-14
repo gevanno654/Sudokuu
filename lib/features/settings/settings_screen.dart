@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/app_constants.dart';
 import '../../state/app_state.dart';
 import '../../widgets/app_icon_button.dart';
-import 'how_to_play_sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -73,24 +72,12 @@ class SettingsScreen extends StatelessWidget {
                     settings.copyWith(highlightSame: value),
                   ),
                 ),
-                _SwitchRow(
-                  title: 'Hapus Catatan Otomatis',
-                  description: 'Bersihkan catatan saat angka terisi',
-                  value: settings.autoClearNotes,
-                  onChanged: (value) => app.updateSettings(
-                    settings.copyWith(autoClearNotes: value),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 24),
             _Group(
               title: 'Tentang Sudokuu',
               children: [
-                _LinkRow(
-                  title: 'Cara Bermain Sudoku',
-                  onTap: () => showHowToPlaySheet(context),
-                ),
                 _InfoRow(title: 'Versi Aplikasi', value: 'v$kAppVersion'),
               ],
             ),
@@ -193,33 +180,6 @@ class _SwitchRow extends StatelessWidget {
               ),
             ),
             Switch(value: value, onChanged: onChanged),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.title, required this.onTap});
-
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(title, style: theme.textTheme.titleMedium),
-            ),
-            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
           ],
         ),
       ),

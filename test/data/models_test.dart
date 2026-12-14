@@ -162,4 +162,11 @@ void main() {
     );
     expect(GameSession.fromJson(session.toJson()), session);
   });
+
+  test('legacy autoClearNotes key is ignored and settings still round-trip', () {
+    final legacy = Settings.fromJson({'sound': false, 'autoClearNotes': false});
+    expect(legacy, const Settings(sound: false));
+    final json = legacy.toJson();
+    expect(json.containsKey('autoClearNotes'), isFalse);
+  });
 }

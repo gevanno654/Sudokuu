@@ -99,7 +99,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 - Timer menyimpan total detik berjalan; tidak bertambah saat aplikasi di latar belakang atau saat popup jeda terbuka.
 - Beranda menampilkan kartu "Permainan Tersimpan" bila ada sesi; tombol "Lanjutkan Permainan" membuka sesi itu. Bila tidak ada sesi, kartu menampilkan ajakan "Mulai permainan baru" dan tombol lanjut dinonaktifkan.
 - Progres per level disimpan sebagai peta jarang `level → jumlah stage selesai`; total stage selesai dan level tertinggi bisa diturunkan.
-- Pengaturan disimpan terpisah: efek suara, getar, mode gelap, sorot angka sama, hapus catatan otomatis.
+- Pengaturan disimpan terpisah: efek suara, getar, mode gelap, sorot angka sama. Catatan otomatis selalu aktif dan tidak bisa dimatikan.
 
 ### 7.6 Aturan permainan
 
@@ -108,7 +108,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 - Angka yang kesembilan salinan solusinya sudah terpasang benar hilang dari number pad; slotnya tetap ada agar tombol lain tidak bergeser.
 - Baris, kolom, atau blok 3×3 yang baru selesai berkilat biru muda selama 1 detik lalu kembali normal. Kilatan juga muncul saat Petunjuk melengkapi unit, dan bila satu langkah melengkapi beberapa unit sekaligus, semuanya berkilat bersama. Unit yang sudah lengkap saat sesi dimuat tidak berkilat.
 - Petunjuk: 3 per sesi. Mengisi sel terpilih (atau sel kosong pertama) dengan angka benar; tidak dihitung sebagai kesalahan.
-- Catatan: mode pensil menaruh/menghapus kandidat 1–9 per sel. Menaruh angka biasa menghapus catatan sel itu; bila "Hapus Catatan Otomatis" aktif, angka yang sama juga dihapus dari catatan baris/kolom/blok.
+- Catatan: mode pensil menaruh/menghapus kandidat 1–9 per sel. Menaruh angka biasa menghapus catatan sel itu; angka yang sama juga selalu dihapus dari catatan baris/kolom/blok (tidak ada pengaturan untuk mematikan ini).
 - Sorot: sel terpilih disorot cobalt; baris/kolom/blok terkait diberi latar lembut; bila "Sorot Angka Sama" aktif, semua sel bernilai sama ikut disorot.
 - Selesai: seluruh sel terisi benar → lembar kemenangan berisi waktu, kesalahan, poin, dan aksi "Stage Berikutnya" (mode stage) atau "Main Lagi"/"Kembali" (klasik).
 - Jeda: popup jeda menampilkan kesulitan, waktu, kesalahan; aksi "Lanjutkan Permainan" dan "Keluar ke Main Menu" (dengan konfirmasi kecil agar tidak salah keluar).
@@ -120,7 +120,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 - Beranda: tombol pengaturan (pojok kanan atas), kartu poin, kartu sesi tersimpan, koleksi piala, tombol "Permainan Baru" membuka bottom sheet pilih kesulitan.
 - Level & Stage: header + badge poin, slider level (tombol prev/next + tiga dot), grid 30 stage 5×6, tombol aksi lengket di atas bottom navigation.
 - Permainan: layar penuh tanpa bottom navigation; tombol jeda, pill poin bulan ini, tombol pengaturan.
-- Pengaturan: tombol kembali, tiga grup (Suara & Tampilan, Bantuan Permainan, Tentang Sudokuu), "Cara Bermain Sudoku" membuka bottom sheet instruksi.
+- Pengaturan: tombol kembali, tiga grup (Suara & Tampilan, Bantuan Permainan, Tentang Sudokuu), hanya berisi switch dan info versi.
 - Semua transisi mengikuti motion design system: 100 ms untuk state, 220 ms masuk, 150 ms keluar.
 
 ### 7.8 Siklus sesi dan aksi destruktif
@@ -163,7 +163,7 @@ Header sama. Judul "Level & Stage", subjudul "Kesulitan Acak · 30 Stage per Lev
 Top bar: jeda, pill "X Poin Bulan Ini", pengaturan. Strip status 3 kolom: Kesulitan, Kesalahan (merah, "n / 3"), Waktu (mono). Papan hampir selebar layar, border luar 2 px, garis blok 2 px, garis sel 1 px, sudut 12 px. Angka given charcoal, angka pemain biru terang `#2563EB` (mode gelap `#8AB4F8`) agar mudah dibedakan dari given dan dari merah kesalahan; sel terpilih cobalt dengan teks putih, sel terkait surface-low, angka sama secondary-container. Baris, kolom, atau blok yang baru selesai berkilat latar biru muda selama 1 detik lalu kembali normal. Footer: tiga alat (Hapus, Catatan dengan badge ON/OFF, Petunjuk dengan sisa), number pad 9 tombol.
 
 ### Pengaturan
-Header kembali + "Pengaturan". Grup Suara & Tampilan: Efek Suara, Getar Sentuhan, Mode Gelap (switch). Grup Bantuan Permainan: Sorot Angka Sama, Hapus Catatan Otomatis (switch, dengan deskripsi). Grup Tentang: Cara Bermain Sudoku (membuka sheet), Versi Aplikasi v1.0.0. Semua baris dalam kartu putih bergaris tipis, pemisah 1 px.
+Header kembali + "Pengaturan". Grup Suara & Tampilan: Efek Suara, Getar Sentuhan, Mode Gelap (switch). Grup Bantuan Permainan: Sorot Angka Sama (switch, dengan deskripsi). Grup Tentang: Versi Aplikasi v1.0.0. Semua baris dalam kartu putih bergaris tipis, pemisah 1 px.
 
 ### Popup Jeda
 Scrim 45%, kartu tengah sudut 24 px. Ikon pause dalam lingkaran secondary-container. Judul "Permainan Dijeda", subjudul "Waktu dihentikan sementara". Ringkasan 3 kolom (Kesulitan, Waktu, Kesalahan). Tombol primary "Lanjutkan Permainan", tombol keluar bergaris merah "Keluar ke Main Menu".
@@ -171,7 +171,6 @@ Scrim 45%, kartu tengah sudut 24 px. Ikon pause dalam lingkaran secondary-contai
 ### Lembar tambahan (tidak ada mockup, mengikuti gaya yang sama)
 - **Kemenangan**: ikon piala, "Stage Selesai!" / "Permainan Selesai!", statistik waktu/kesalahan/poin, tombol primary lanjut ("Stage Berikutnya" / "Selesai Level" / "Main Lagi") dan secondary "Kembali".
 - **Permainan Berakhir**: ikon hati/kesalahan, statistik, tombol "Coba Lagi" dan "Kembali".
-- **Cara Bermain**: 4–5 poin aturan sudoku singkat.
 - **Konfirmasi keluar** dari popup jeda.
 
 ## 9. Arsitektur teknis
@@ -190,7 +189,7 @@ Scrim 45%, kartu tengah sudut 24 px. Ikon pause dalam lingkaran secondary-contai
 ## 10. Model data
 
 ```
-Settings { sound, haptics, darkMode, highlightSame, autoClearNotes }
+Settings { sound, haptics, darkMode, highlightSame }
 Progress { monthlyPoints, pointsMonth ("2026-12"), levelCompleted: Map<int,int>, }
 Session  { mode (classic|stage), level, stage, difficulty, puzzle (81 char),
            solution (81 char), entries (81 char), notes (81 × bitmask),

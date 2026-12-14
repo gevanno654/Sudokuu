@@ -47,22 +47,19 @@ void main() {
     expect(c.notesFor(2), [7]);
   });
 
-  test('auto-clear can be disabled', () {
+  test('peer notes are always cleared on a correct placement', () {
     final solution = List<int>.filled(81, 1)
       ..[0] = 5
       ..[1] = 3
       ..[10] = 4;
-    final c = GameController(
-      session: fixtureSession(solution: solution),
-      settings: const Settings(autoClearNotes: false),
-    );
+    final c = GameController(session: fixtureSession(solution: solution));
     c.selectCell(2);
     c.toggleNotesMode();
     c.inputNumber(4);
     c.toggleNotesMode();
     c.selectCell(10);
     c.inputNumber(4);
-    expect(c.notesFor(2), [4]);
+    expect(c.notesFor(2), isEmpty);
   });
 
   test('same-value highlight respects the setting', () {
@@ -190,24 +187,13 @@ void main() {
     expect(c.status, GameStatus.playing);
   });
 
-  test('applySettings changes rules without resetting the board', () {
-    final solution = List<int>.filled(81, 1)
-      ..[0] = 5
-      ..[1] = 3
-      ..[10] = 4;
-    final c = GameController(
-      session: fixtureSession(solution: solution),
-      settings: const Settings(autoClearNotes: false),
-    );
+  test('applySettings keeps the board and timer', () {
+    final c = GameController(session: fixtureSession(elapsedSeconds: 12));
     c.selectCell(2);
-    c.toggleNotesMode();
-    c.inputNumber(4);
-    c.toggleNotesMode();
-    c.applySettings(const Settings(autoClearNotes: true));
-    c.selectCell(10);
-    c.inputNumber(4);
-    expect(c.notesFor(2), isEmpty);
-    expect(c.entries[10], 4);
+    c.inputNumber(1);
+    c.applySettings(const Settings(darkMode: true));
+    expect(c.entries[2], 1);
+    expect(c.elapsedSeconds, 12);
   });
 
   test('completing a row records the cells and bumps the event', () {

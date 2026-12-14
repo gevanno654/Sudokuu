@@ -165,9 +165,7 @@ class GameController extends ChangeNotifier {
     if (number == solution[index]) {
       _detectCompletedUnits(index);
       _feedback.place();
-      if (_settings.autoClearNotes) {
-        _clearPeerNotes(index, number);
-      }
+      _clearPeerNotes(index, number);
       if (_isComplete()) {
         _status = GameStatus.won;
         _feedback.win();
@@ -212,9 +210,7 @@ class GameController extends ChangeNotifier {
     _board[index] = value;
     _notes[index] = 0;
     _detectCompletedUnits(index);
-    if (_settings.autoClearNotes) {
-      _clearPeerNotes(index, value);
-    }
+    _clearPeerNotes(index, value);
     _hintsLeft--;
     _feedback.place();
     if (_isComplete()) {
