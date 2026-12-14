@@ -103,8 +103,9 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 
 ### 7.6 Aturan permainan
 
-- Papan 9×9, blok 3×3. Angka diberikan tidak bisa diubah.
-- Salah memasukkan angka: sel menampilkan angka merah sementara, kesalahan bertambah, getar/efek suara error bila aktif. Kesalahan ke-3 mengakhiri sesi dengan lembar "Permainan Berakhir" berisi statistik dan aksi "Coba Lagi" / "Kembali".
+- Papan 9×9, blok 3×3. Angka diberikan tidak bisa diubah. Angka yang sudah benar (dari input atau Petunjuk) juga terkunci: tidak bisa ditimpa angka lain dan tidak bisa dihapus tombol Hapus.
+- Salah memasukkan angka: sel menampilkan angka merah sementara, kesalahan bertambah, getar/efek suara error bila aktif. Menekan angka salah yang sama sekali lagi menghapus angka itu tanpa menambah kesalahan; mengganti dengan angka salah lain menambah kesalahan. Kesalahan ke-3 mengakhiri sesi dengan lembar "Permainan Berakhir" berisi statistik dan aksi "Coba Lagi" / "Kembali".
+- Angka yang kesembilan salinan solusinya sudah terpasang benar hilang dari number pad; slotnya tetap ada agar tombol lain tidak bergeser.
 - Petunjuk: 3 per sesi. Mengisi sel terpilih (atau sel kosong pertama) dengan angka benar; tidak dihitung sebagai kesalahan.
 - Catatan: mode pensil menaruh/menghapus kandidat 1–9 per sel. Menaruh angka biasa menghapus catatan sel itu; bila "Hapus Catatan Otomatis" aktif, angka yang sama juga dihapus dari catatan baris/kolom/blok.
 - Sorot: sel terpilih disorot cobalt; baris/kolom/blok terkait diberi latar lembut; bila "Sorot Angka Sama" aktif, semua sel bernilai sama ikut disorot.
@@ -138,7 +139,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 
 ### 7.10 Input, pemuatan, dan pengaturan saat bermain
 
-- Angka salah **tetap tampil merah** sampai diubah atau dihapus; kesalahan dihitung sekali saat angka itu ditaruh. Mengganti dengan angka salah lain menambah kesalahan lagi.
+- Angka salah **tetap tampil merah** sampai diubah atau dihapus; kesalahan dihitung sekali saat angka itu ditaruh. Menekan angka salah yang sama lagi menghapusnya tanpa kesalahan tambahan. Mengganti dengan angka salah lain menambah kesalahan lagi.
 - Generator berjalan di isolate. Selama menunggu, tampil overlay ringan berlatar surface dengan logo berdenyut dan teks "Menyiapkan puzzle…"; tidak ada layar kosong. Target waktu tampil < 2 detik pada perangkat umum; overlay tetap memberi umpan balik bila lebih lama.
 - Membuka Pengaturan dari layar permainan menjeda timer dan menampilkan layar pengaturan sebagai route; kembali ke papan melanjutkan timer.
 - Aplikasi masuk latar belakang otomatis menjeda timer.

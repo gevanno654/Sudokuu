@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sudokuu/data/models/settings.dart';
+import 'package:sudokuu/engine/sudoku_engine.dart';
 import 'package:sudokuu/state/game_controller.dart';
 
 import '../helpers/fixtures.dart';
@@ -119,16 +122,72 @@ void main() {
     expect(s.hintsLeft, 3);
   });
 
-  test('re-entering the same wrong digit does not add a mistake', () {
+  test('pressing the same wrong digit again clears it without a new mistake', () {
     final c = GameController(session: fixtureSession());
     c.selectCell(2);
     c.inputNumber(9);
     expect(c.mistakes, 1);
     c.inputNumber(9);
+    expect(c.entries[2], 0);
     expect(c.mistakes, 1);
-    c.inputNumber(8);
+    c.inputNumber(9);
+    expect(c.entries[2], 9);
     expect(c.mistakes, 2);
+  });
+
+  test('a different wrong digit replaces and adds a mistake', () {
+    final c = GameController(session: fixtureSession());
+    c.selectCell(2);
+    c.inputNumber(9);
+    c.inputNumber(8);
     expect(c.entries[2], 8);
+    expect(c.mistakes, 2);
+  });
+
+  test('a correct entry is locked against other digits and erase', () {
+    final c = GameController(session: fixtureSession());
+    c.selectCell(2);
+    c.inputNumber(1);
+    expect(c.isLocked(2), isTrue);
+    expect(c.canEraseSelected, isFalse);
+    c.inputNumber(9);
+    c.erase();
+    expect(c.entries[2], 1);
+    expect(c.mistakes, 0);
+  });
+
+  test('erase still clears wrong entries and notes', () {
+    final c = GameController(session: fixtureSession());
+    c.selectCell(2);
+    c.inputNumber(9);
+    c.erase();
+    expect(c.entries[2], 0);
+    c.toggleNotesMode();
+    c.inputNumber(4);
+    c.toggleNotesMode();
+    expect(c.canEraseSelected, isTrue);
+    c.erase();
+    expect(c.notesFor(2), isEmpty);
+  });
+
+  test('a digit is complete when all nine of its solution cells hold it', () {
+    final solution = SudokuEngine.generateSolution(Random(5));
+    final ones = [
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == 1) i,
+    ];
+    final other = solution.indexOf(2);
+    final puzzle = List<int>.of(solution)
+      ..[ones.last] = 0
+      ..[other] = 0;
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    expect(c.isDigitComplete(1), isFalse);
+    c.selectCell(ones.last);
+    c.inputNumber(1);
+    expect(c.isDigitComplete(1), isTrue);
+    expect(c.status, GameStatus.playing);
   });
 
   test('applySettings changes rules without resetting the board', () {

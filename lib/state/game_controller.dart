@@ -70,6 +70,23 @@ class GameController extends ChangeNotifier {
 
   bool isGiven(int index) => puzzle[index] != 0;
 
+  /// A cell is locked when it is a given or already holds its solution digit.
+  bool isLocked(int index) =>
+      isGiven(index) || (_board[index] != 0 && _board[index] == solution[index]);
+
+  bool get canEraseSelected {
+    final index = _selectedIndex;
+    return index != null && !isLocked(index);
+  }
+
+  /// Whether all nine solution cells for [digit] already hold it.
+  bool isDigitComplete(int digit) {
+    for (var i = 0; i < 81; i++) {
+      if (solution[i] == digit && _board[i] != digit) return false;
+    }
+    return true;
+  }
+
   bool isWrong(int index) =>
       !isGiven(index) && _board[index] != 0 && _board[index] != solution[index];
 
@@ -118,6 +135,7 @@ class GameController extends ChangeNotifier {
     if (_status != GameStatus.playing || _isPaused) return;
     if (index == null || number < 1 || number > 9) return;
     if (isGiven(index)) return;
+    if (isLocked(index)) return;
 
     if (_notesMode) {
       if (_board[index] != 0) return;
@@ -128,9 +146,14 @@ class GameController extends ChangeNotifier {
       return;
     }
 
-    // Re-entering the same digit changes nothing, so it must not count as a
-    // second mistake: a mistake is counted once per placed digit.
-    if (_board[index] == number) return;
+    // The same wrong digit again removes it; each placement is counted once,
+    // so removing does not add a mistake and placing again does.
+    if (_board[index] == number) {
+      _board[index] = 0;
+      _notes[index] = 0;
+      notifyListeners();
+      return;
+    }
 
     _board[index] = number;
     _notes[index] = 0;
@@ -157,7 +180,7 @@ class GameController extends ChangeNotifier {
   void erase() {
     final index = _selectedIndex;
     if (_status != GameStatus.playing || _isPaused || index == null) return;
-    if (isGiven(index)) return;
+    if (isLocked(index)) return;
     _board[index] = 0;
     _notes[index] = 0;
     notifyListeners();
