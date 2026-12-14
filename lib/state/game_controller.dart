@@ -53,9 +53,13 @@ class GameController extends ChangeNotifier {
   int _elapsedSeconds;
   GameStatus _status = GameStatus.playing;
   bool _isPaused = false;
+  final Set<int> _flashCells = {};
+  int _flashEvent = 0;
 
   List<int> get entries => _board;
   List<int> get notes => _notes;
+  Set<int> get flashCells => Set.unmodifiable(_flashCells);
+  int get flashEvent => _flashEvent;
   int? get selectedIndex => _selectedIndex;
   bool get notesMode => _notesMode;
   int get mistakes => _mistakes;
@@ -159,6 +163,7 @@ class GameController extends ChangeNotifier {
     _notes[index] = 0;
 
     if (number == solution[index]) {
+      _detectCompletedUnits(index);
       _feedback.place();
       if (_settings.autoClearNotes) {
         _clearPeerNotes(index, number);
@@ -206,6 +211,7 @@ class GameController extends ChangeNotifier {
     final value = solution[index];
     _board[index] = value;
     _notes[index] = 0;
+    _detectCompletedUnits(index);
     if (_settings.autoClearNotes) {
       _clearPeerNotes(index, value);
     }
@@ -259,6 +265,35 @@ class GameController extends ChangeNotifier {
   bool _isComplete() {
     for (var i = 0; i < 81; i++) {
       if (_valueAt(i) != solution[i]) return false;
+    }
+    return true;
+  }
+
+  void _detectCompletedUnits(int index) {
+    _flashCells.clear();
+    final row = index ~/ 9;
+    final col = index % 9;
+    final boxRow = (row ~/ 3) * 3;
+    final boxCol = (col ~/ 3) * 3;
+
+    final rowCells = [for (var c = 0; c < 9; c++) row * 9 + c];
+    if (_isUnitComplete(rowCells)) _flashCells.addAll(rowCells);
+
+    final colCells = [for (var r = 0; r < 9; r++) r * 9 + col];
+    if (_isUnitComplete(colCells)) _flashCells.addAll(colCells);
+
+    final boxCells = [
+      for (var i = 0; i < 9; i++)
+        (boxRow + i ~/ 3) * 9 + boxCol + i % 3,
+    ];
+    if (_isUnitComplete(boxCells)) _flashCells.addAll(boxCells);
+
+    if (_flashCells.isNotEmpty) _flashEvent++;
+  }
+
+  bool _isUnitComplete(List<int> indices) {
+    for (final index in indices) {
+      if (_board[index] != solution[index]) return false;
     }
     return true;
   }

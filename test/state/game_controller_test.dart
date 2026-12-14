@@ -209,4 +209,50 @@ void main() {
     expect(c.notesFor(2), isEmpty);
     expect(c.entries[10], 4);
   });
+
+  test('completing a row records the cells and bumps the event', () {
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.filled(81, 1)..[0] = 0;
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    expect(c.flashEvent, 0);
+    c.selectCell(0);
+    c.inputNumber(1);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells, containsAll([0, 1, 2, 3, 4, 5, 6, 7, 8]));
+  });
+
+  test('one placement can complete a row, column, and box at once', () {
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.filled(81, 1)..[0] = 0;
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    c.selectCell(0);
+    c.inputNumber(1);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells, containsAll([0, 8, 9, 20, 72]));
+    expect(c.flashCells.length, 21); // 9 + 9 + 9 minus 6 irisan
+  });
+
+  test('an incomplete unit does not bump the event', () {
+    final c = GameController(session: fixtureSession());
+    c.selectCell(2);
+    c.inputNumber(1);
+    expect(c.flashEvent, 0);
+    expect(c.flashCells, isEmpty);
+  });
+
+  test('a hint that completes a row also flashes', () {
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.filled(81, 1)..[0] = 0;
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    c.selectCell(0);
+    expect(c.useHint(), isTrue);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells, contains(0));
+  });
 }
