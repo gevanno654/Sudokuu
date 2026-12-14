@@ -85,10 +85,13 @@ class GameController extends ChangeNotifier {
 
   /// Whether all nine solution cells for [digit] already hold it.
   bool isDigitComplete(int digit) {
+    var count = 0;
     for (var i = 0; i < 81; i++) {
-      if (solution[i] == digit && _board[i] != digit) return false;
+      if (solution[i] != digit) continue;
+      count++;
+      if (_board[i] != digit) return false;
     }
-    return true;
+    return count == 9;
   }
 
   bool isWrong(int index) =>

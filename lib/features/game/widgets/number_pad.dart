@@ -17,41 +17,45 @@ class NumberPad extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
+        final selected = controller.selectedIndex;
         final enabled = controller.status == GameStatus.playing &&
             !controller.isPaused &&
-            controller.selectedIndex != null &&
-            !controller.isGiven(controller.selectedIndex!);
+            selected != null &&
+            !controller.isLocked(selected);
         return Row(
           children: [
             for (var n = 1; n <= 9; n++)
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(left: n == 1 ? 0 : 4),
-                  child: SizedBox(
-                    height: keyHeight,
-                    child: Material(
-                      color: scheme.surfaceContainerLowest,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(kRadiusMd),
-                        side: BorderSide(color: scheme.outlineVariant),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        key: ValueKey('num-$n'),
-                        onTap: () => controller.inputNumber(n),
-                        child: Center(
-                          child: Text(
-                            '$n',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: enabled
-                                  ? scheme.primary
-                                  : scheme.primary.withValues(alpha: 0.4),
+                  child: controller.isDigitComplete(n)
+                      ? SizedBox(height: keyHeight)
+                      : SizedBox(
+                          height: keyHeight,
+                          child: Material(
+                            color: scheme.surfaceContainerLowest,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(kRadiusMd),
+                              side: BorderSide(color: scheme.outlineVariant),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              key: ValueKey('num-$n'),
+                              onTap: () => controller.inputNumber(n),
+                              child: Center(
+                                child: Text(
+                                  '$n',
+                                  style: theme.textTheme.headlineMedium
+                                      ?.copyWith(
+                                    color: enabled
+                                        ? scheme.primary
+                                        : scheme.primary.withValues(alpha: 0.4),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
           ],

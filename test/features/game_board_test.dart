@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -5,9 +7,12 @@ import 'package:sudokuu/core/app_colors.dart';
 import 'package:sudokuu/core/app_theme.dart';
 import 'package:sudokuu/data/models/difficulty.dart';
 import 'package:sudokuu/data/models/settings.dart';
+import 'package:sudokuu/engine/sudoku_engine.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
+import 'package:sudokuu/features/game/widgets/number_pad.dart';
 import 'package:sudokuu/features/game/widgets/status_strip.dart';
 import 'package:sudokuu/features/game/widgets/sudoku_board.dart';
+import 'package:sudokuu/features/game/widgets/tools_row.dart';
 import 'package:sudokuu/state/game_controller.dart';
 
 import '../helpers/fixtures.dart';
@@ -142,5 +147,75 @@ void main() {
       normalMaterial.color,
       Theme.of(context).colorScheme.surfaceContainerLow,
     );
+  });
+
+  testWidgets('a completed digit disappears without moving other keys',
+      (tester) async {
+    // A valid solution with one cell of digit 1 still empty and another empty
+    // cell of a different digit, so completing the 1s does not win the game.
+    final solution = SudokuEngine.generateSolution(Random(4));
+    final ones = [
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == 1) i,
+    ];
+    final other = solution.indexOf(2);
+    final puzzle = List<int>.of(solution)
+      ..[ones.last] = 0
+      ..[other] = 0;
+    final controller = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              ToolsRow(controller: controller),
+              NumberPad(controller: controller),
+            ],
+          ),
+        ),
+      ),
+    );
+    final before = tester.getCenter(find.byKey(const ValueKey('num-2')));
+    controller.selectCell(ones.last);
+    controller.inputNumber(1);
+    await tester.pump();
+    expect(controller.status, GameStatus.playing);
+    expect(find.byKey(const ValueKey('num-1')), findsNothing);
+    expect(find.byKey(const ValueKey('num-2')), findsOneWidget);
+    expect(tester.getCenter(find.byKey(const ValueKey('num-2'))), before);
+
+    controller.toggleNotesMode();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('num-1')), findsNothing);
+  });
+
+  testWidgets('erase is disabled for a locked correct cell', (tester) async {
+    final entries = List<int>.filled(81, 0)..[2] = 1;
+    final controller = GameController(
+      session: fixtureSession(entries: entries),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              ToolsRow(controller: controller),
+              NumberPad(controller: controller),
+            ],
+          ),
+        ),
+      ),
+    );
+    controller.selectCell(2);
+    await tester.pump();
+    expect(controller.canEraseSelected, isFalse);
+    await tester.tap(find.text('Hapus'));
+    await tester.pump();
+    expect(controller.entries[2], 1);
+    await tester.tap(find.byKey(const ValueKey('num-2')));
+    await tester.pump();
+    expect(controller.entries[2], 1);
   });
 }

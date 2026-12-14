@@ -18,13 +18,15 @@ class ToolsRow extends StatelessWidget {
         final playing = controller.status == GameStatus.playing;
         final notesOn = controller.notesMode;
         final hintAvailable = controller.hintsLeft > 0;
+        final canErase = playing && controller.canEraseSelected;
         return Row(
           children: [
             Expanded(
               child: _ToolCard(
                 icon: Icons.backspace_outlined,
                 label: 'Hapus',
-                onTap: playing ? controller.erase : null,
+                onTap: canErase ? controller.erase : null,
+                dimmed: !controller.canEraseSelected,
               ),
             ),
             const SizedBox(width: 8),
