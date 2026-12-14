@@ -180,7 +180,7 @@ Scrim 45%, kartu tengah sudut 24 px. Ikon pause dalam lingkaran secondary-contai
 - **Penyimpanan**: `shared_preferences` + JSON. Tidak perlu database.
 - **Generator**: backtracking teracak untuk solusi penuh; penghapusan sel dengan pengecekan solusi unik (penghitung solusi berhenti di 2). Dijalankan di isolate via `Isolate.run`, dengan batas 12 percobaan deterministik dan fallback. Seed dari `level * 1000 + stage`.
 - **Font**: Mulish (600/700/800), Instrument Sans (400/500/600/700), Source Code Pro (600/700) dibundel di `assets/fonts` dan didaftarkan di `pubspec.yaml`.
-- **Suara**: 4 WAV pendek yang dibuat sendiri (pilih, taruh angka, salah, menang) di `assets/sounds`, diputar dengan `audioplayers`; hanya bila pengaturan suara aktif.
+- **Suara**: 3 WAV pendek yang dibuat sendiri (taruh angka benar, salah, menang) di `assets/sounds`, diputar dengan `audioplayers`; hanya bila pengaturan suara aktif. Menekan sel/tombol tidak memutar suara, hanya getar ringan bila getar aktif.
 - **Getar**: `HapticFeedback` (light untuk pilih, medium untuk salah, heavy untuk menang), hanya bila pengaturan getar aktif.
 - **Tema**: `ThemeData` terang dan gelap memakai palet lengkap dari design system; warna semantik (gold, success, error) diekspos lewat `ThemeExtension`.
 - **Ikon**: Material Icons bawaan Flutter yang paling dekat dengan Material Symbols pada mockup.

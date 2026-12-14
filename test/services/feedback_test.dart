@@ -30,12 +30,47 @@ class FakeHaptics implements HapticBackend {
 }
 
 void main() {
+  test('tap only vibrates and never plays a sound', () async {
+    final audio = FakeAudio();
+    final haptics = FakeHaptics();
+    final service = AppFeedbackService(
+      settings: () => const Settings(),
+      audio: audio,
+      haptics: haptics,
+    );
+    service.tap();
+    await Future<void>.delayed(Duration.zero);
+    expect(audio.played, isEmpty);
+    expect(haptics.lightCount, 1);
+  });
+
+  test('place, error, and win still play their sounds', () async {
+    final audio = FakeAudio();
+    final haptics = FakeHaptics();
+    final service = AppFeedbackService(
+      settings: () => const Settings(),
+      audio: audio,
+      haptics: haptics,
+    );
+    service.place();
+    service.error();
+    service.win();
+    await Future<void>.delayed(Duration.zero);
+    expect(audio.played, [
+      'sounds/place.wav',
+      'sounds/error.wav',
+      'sounds/win.wav',
+    ]);
+    expect(haptics.lightCount, 1);
+    expect(haptics.mediumCount, 1);
+    expect(haptics.heavyCount, 1);
+  });
+
   test('respects sound and haptic toggles', () async {
     final audio = FakeAudio();
     final haptics = FakeHaptics();
-    var settings = const Settings(sound: true, haptics: true);
     final service = AppFeedbackService(
-      settings: () => settings,
+      settings: () => const Settings(sound: false, haptics: false),
       audio: audio,
       haptics: haptics,
     );
@@ -46,24 +81,6 @@ void main() {
     service.win();
     await Future<void>.delayed(Duration.zero);
 
-    expect(audio.played, [
-      'sounds/tap.wav',
-      'sounds/place.wav',
-      'sounds/error.wav',
-      'sounds/win.wav',
-    ]);
-    expect(haptics.lightCount, 2);
-    expect(haptics.mediumCount, 1);
-    expect(haptics.heavyCount, 1);
-
-    settings = const Settings(sound: false, haptics: false);
-    audio.played.clear();
-    haptics.lightCount = 0;
-    haptics.mediumCount = 0;
-    haptics.heavyCount = 0;
-    service.tap();
-    service.error();
-    await Future<void>.delayed(Duration.zero);
     expect(audio.played, isEmpty);
     expect(
       haptics.lightCount + haptics.mediumCount + haptics.heavyCount,
@@ -71,11 +88,12 @@ void main() {
     );
   });
 
-  test('sound assets exist', () {
-    for (final name in ['tap', 'place', 'error', 'win']) {
+  test('place, error, and win assets exist while tap does not', () {
+    for (final name in ['place', 'error', 'win']) {
       final file = File('assets/sounds/$name.wav');
       expect(file.existsSync(), isTrue, reason: '$name.wav is missing');
       expect(file.lengthSync(), greaterThan(44));
     }
+    expect(File('assets/sounds/tap.wav').existsSync(), isFalse);
   });
 }

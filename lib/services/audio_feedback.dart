@@ -31,7 +31,6 @@ class AppFeedbackService extends FeedbackService {
         _audio = audio ?? AudioPlayersBackend(),
         _haptics = haptics ?? const SystemHapticBackend();
 
-  static const tapAsset = 'sounds/tap.wav';
   static const placeAsset = 'sounds/place.wav';
   static const errorAsset = 'sounds/error.wav';
   static const winAsset = 'sounds/win.wav';
@@ -42,7 +41,6 @@ class AppFeedbackService extends FeedbackService {
 
   @override
   void tap() {
-    _play(tapAsset);
     _vibrate(_haptics.light);
   }
 
