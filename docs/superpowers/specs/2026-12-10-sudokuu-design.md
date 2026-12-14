@@ -182,7 +182,7 @@ Scrim 45%, kartu tengah sudut 24 px. Ikon pause dalam lingkaran secondary-contai
 - **Font**: Mulish (600/700/800), Instrument Sans (400/500/600/700), Source Code Pro (600/700) dibundel di `assets/fonts` dan didaftarkan di `pubspec.yaml`.
 - **Suara**: 3 WAV pendek yang dibuat sendiri (taruh angka benar, salah, menang) di `assets/sounds`, diputar dengan `audioplayers`; hanya bila pengaturan suara aktif. Menekan sel/tombol tidak memutar suara, hanya getar ringan bila getar aktif.
 - **Getar**: `HapticFeedback` (light untuk pilih, medium untuk salah, heavy untuk menang), hanya bila pengaturan getar aktif.
-- **Tema**: `ThemeData` terang dan gelap memakai palet lengkap dari design system; warna semantik (gold, success, error) diekspos lewat `ThemeExtension`.
+- **Tema**: `ThemeData` terang dan gelap memakai palet lengkap dari design system; warna semantik (gold, success, playerDigit, flashContainer) diekspos lewat `ThemeExtension`.
 - **Ikon**: Material Icons bawaan Flutter yang paling dekat dengan Material Symbols pada mockup.
 - **Android**: applicationId `com.sudokuu.app`, minSdk default Flutter, target SDK mengikuti Flutter; orientasi portrait; nama aplikasi "Sudokuu".
 
@@ -203,7 +203,7 @@ Session  { mode (classic|stage), level, stage, difficulty, puzzle (81 char),
 ## 11. Pengujian dan verifikasi
 
 - Unit test engine: solver menyelesaikan puzzle valid; generator menghasilkan solusi unik; jumlah angka awal berada dalam rentang kesulitannya; determinisme seed; distribusi kesulitan 20/40/40 dalam toleransi statistik; tidak pernah Mudah; solver logika dasar menghitung sel yang bisa diisi tanpa menebak; pemilihan kandidat memilih skor termudah dan deterministik.
-- Unit test aturan: validasi baris/kolom/blok, deteksi selesai, penghitungan kesalahan, auto-clear catatan, hadiah poin sekali per stage, reset poin bulanan, tingkat piala per rentang level.
+- Unit test aturan: validasi baris/kolom/blok, deteksi selesai, penghitungan kesalahan, pembersihan catatan peer otomatis, aturan angka salah berulang dan sel terkunci, kilat unit selesai, hadiah poin sekali per stage, reset poin bulanan, tingkat piala per rentang level.
 - Widget test: splash → Beranda, pilih kesulitan membuka sheet, grid 30 stage, papan 9×9 merender 81 sel, pengaturan mengubah tema.
 - Build: `flutter analyze` bersih, `flutter test` lulus, `flutter build apk --debug` sukses. Bila emulator tersedia, jalankan smoke test manual.
 - Kriteria selesai: seluruh fitur di bagian 7 berjalan di APK debug, tanpa error analyze, dan tampilan mengikuti mockup pada viewport 390 px.
@@ -211,7 +211,7 @@ Session  { mode (classic|stage), level, stage, difficulty, puzzle (81 char),
 ## 12. Yang diserahkan ke builder
 
 - Detail animasi mikro (skala tombol, transisi sel) selama mengikuti durasi/easing design system.
-- Tata letak internal lembar kemenangan/kalah/cara bermain selama konsisten dengan komponen yang ada.
+- Tata letak internal lembar kemenangan/kalah selama konsisten dengan komponen yang ada.
 - Optimasi performa generator (jumlah percobaan, struktur solver) selama target angka awal dan solusi unik terpenuhi.
 - Penamaan file/kelas dan pemecahan widget.
 - Pembuatan aset suara sederhana.
