@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
 import '../../../core/app_constants.dart';
+import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../data/models/progress.dart';
+import '../../../widgets/motion.dart';
 
 /// Five-column grid of the 30 stages in one level.
 class StageGrid extends StatelessWidget {
@@ -88,23 +90,35 @@ class _StageTile extends StatelessWidget {
       borderColor = scheme.outlineVariant;
     }
 
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: borderColor == null
-            ? BorderSide.none
-            : BorderSide(color: borderColor),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        child: Center(
-          child: Text(
-            '$stage',
-            style: AppTextStyles.mono.copyWith(
-              fontSize: completed || active ? 14 : 12,
-              color: foreground,
+    return PressableScale(
+      enabled: onTap != null,
+      pressedScale: 0.93,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.emphasized,
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(kRadiusMd),
+          border: borderColor == null
+              ? null
+              : Border.all(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(kRadiusMd),
+            child: Center(
+              child: AnimatedDefaultTextStyle(
+                duration: AppMotion.fast,
+                curve: Curves.easeOut,
+                style: AppTextStyles.mono.copyWith(
+                  fontSize: completed || active ? 14 : 12,
+                  color: foreground,
+                ),
+                child: Text('$stage'),
+              ),
             ),
           ),
         ),

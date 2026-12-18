@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_motion.dart';
+import 'motion.dart';
+
 /// Two-item bottom navigation for Beranda and Level & Stage.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -71,25 +74,50 @@ class _NavItem extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    final labelStyle = (theme.textTheme.labelSmall ?? const TextStyle())
+        .copyWith(
+      color: color,
+      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+    );
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 22, color: color),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+    return PressableScale(
+      pressedScale: 0.95,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: animation.drive(
+                        Tween<double>(begin: 0.82, end: 1.0).chain(
+                          CurveTween(curve: AppMotion.emphasized),
+                        ),
+                      ),
+                      child: child,
+                    ),
+                  );
+                },
+                child: Icon(icon, key: ValueKey(icon), size: 22, color: color),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              AnimatedDefaultTextStyle(
+                duration: AppMotion.fast,
+                curve: Curves.easeOut,
+                style: labelStyle,
+                child: Text(label),
+              ),
+            ],
+          ),
         ),
       ),
     );

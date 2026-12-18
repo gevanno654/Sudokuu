@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_constants.dart';
+import '../../core/app_motion.dart';
 import '../../core/formatters.dart';
 import '../../data/models/difficulty.dart';
+import '../../widgets/motion.dart';
 
 /// Bottom sheet with the four classic difficulties.
 Future<Difficulty?> showDifficultySheet(BuildContext context) {
@@ -12,6 +14,10 @@ Future<Difficulty?> showDifficultySheet(BuildContext context) {
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusXl)),
+    ),
+    sheetAnimationStyle: const AnimationStyle(
+      duration: AppMotion.sheet,
+      reverseDuration: AppMotion.enter,
     ),
     builder: (sheetContext) => const _DifficultySheet(),
   );
@@ -52,12 +58,17 @@ class _DifficultySheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            for (final difficulty in Difficulty.values) ...[
-              _DifficultyCard(
-                difficulty: difficulty,
-                onTap: () => Navigator.of(context).pop(difficulty),
+            for (var i = 0; i < Difficulty.values.length; i++) ...[
+              FadeSlideIn(
+                delay: Duration(milliseconds: 35 * i),
+                slide: 10,
+                child: _DifficultyCard(
+                  difficulty: Difficulty.values[i],
+                  onTap: () =>
+                      Navigator.of(context).pop(Difficulty.values[i]),
+                ),
               ),
-              if (difficulty != Difficulty.values.last)
+              if (i != Difficulty.values.length - 1)
                 const SizedBox(height: 8),
             ],
           ],
@@ -86,60 +97,65 @@ class _DifficultyCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final selected = difficulty == Difficulty.medium;
 
-    return Material(
-      color: selected ? scheme.secondaryContainer : scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: BorderSide(
-          color: selected ? scheme.primary : scheme.outlineVariant,
-          width: selected ? 2 : 1,
+    return PressableScale(
+      pressedScale: 0.98,
+      child: Material(
+        color: selected
+            ? scheme.secondaryContainer
+            : scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusMd),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? scheme.surfaceContainerLowest
-                      : scheme.surfaceContainer,
-                  shape: BoxShape.circle,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? scheme.surfaceContainerLowest
+                        : scheme.surfaceContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(_icon, size: 20, color: scheme.primary),
                 ),
-                child: Icon(_icon, size: 20, color: scheme.primary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      difficulty.label,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    Text(
-                      '${difficulty.givensMin}–${difficulty.givensMax} angka '
-                      'terisi',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        difficulty.label,
+                        style: theme.textTheme.titleMedium,
                       ),
-                    ),
-                  ],
+                      Text(
+                        '${difficulty.givensMin}–${difficulty.givensMax} angka '
+                        'terisi',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                '${formatNumber(difficulty.points)} poin',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
+                Text(
+                  '${formatNumber(difficulty.points)} poin',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

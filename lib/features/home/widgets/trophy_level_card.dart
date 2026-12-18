@@ -4,6 +4,7 @@ import '../../../core/app_colors.dart';
 import '../../../core/app_constants.dart';
 import '../../../core/app_theme.dart';
 import '../../../data/models/progress.dart';
+import '../../../widgets/motion.dart';
 
 /// One level's trophy state: earned, in progress, or locked.
 class TrophyLevelCard extends StatelessWidget {
@@ -45,45 +46,48 @@ class TrophyLevelCard extends StatelessWidget {
       icon = Icons.lock;
     }
 
-    return Material(
-      color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: iconBackground,
-                  shape: BoxShape.circle,
+    return PressableScale(
+      pressedScale: 0.96,
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusMd),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: iconBackground,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 20, color: iconForeground),
                 ),
-                child: Icon(icon, size: 20, color: iconForeground),
-              ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  'Level $visualLevel',
-                  style: theme.textTheme.labelMedium,
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Level $visualLevel',
+                    style: theme.textTheme.labelMedium,
+                  ),
                 ),
-              ),
-              Text(
-                unlocked ? '$completed/$kStagesPerLevel' : 'Terkunci',
-                style: AppTextStyles.mono.copyWith(
-                  fontSize: 11,
-                  color: scheme.onSurfaceVariant,
+                Text(
+                  unlocked ? '$completed/$kStagesPerLevel' : 'Terkunci',
+                  style: AppTextStyles.mono.copyWith(
+                    fontSize: 11,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_constants.dart';
+import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../state/game_controller.dart';
@@ -44,9 +45,28 @@ class StatusStrip extends StatelessWidget {
               label: 'Kesalahan',
               labelStyle: labelStyle,
               align: CrossAxisAlignment.center,
-              child: Text(
-                '${controller.mistakes} / $kMaxMistakes',
-                style: AppTextStyles.mono.copyWith(color: scheme.error),
+              child: AnimatedSwitcher(
+                duration: AppMotion.enter,
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: animation.drive(
+                        Tween<double>(begin: 0.82, end: 1.0).chain(
+                          CurveTween(curve: AppMotion.emphasized),
+                        ),
+                      ),
+                      child: child,
+                    ),
+                  );
+                },
+                child: Text(
+                  '${controller.mistakes} / $kMaxMistakes',
+                  key: ValueKey(controller.mistakes),
+                  style: AppTextStyles.mono.copyWith(color: scheme.error),
+                ),
               ),
             ),
           ),

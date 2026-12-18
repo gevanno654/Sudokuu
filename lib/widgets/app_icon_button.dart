@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_motion.dart';
+
 /// 40x40 circular icon action with a soft press scale.
 class AppIconButton extends StatefulWidget {
   const AppIconButton({
@@ -36,8 +38,8 @@ class _AppIconButtonState extends State<AppIconButton> {
 
     final button = AnimatedScale(
       scale: _pressed ? 0.95 : 1,
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
+      duration: AppMotion.fast,
+      curve: AppMotion.emphasized,
       child: Material(
         color: background,
         shape: CircleBorder(

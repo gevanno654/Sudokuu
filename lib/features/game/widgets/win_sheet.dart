@@ -9,6 +9,7 @@ import '../../../data/models/game_session.dart';
 import '../../../data/models/progress.dart' show TrophyTier;
 import '../../../state/game_controller.dart';
 import '../../../widgets/app_buttons.dart';
+import '../../../widgets/motion.dart';
 import 'game_finish_action.dart';
 
 /// The label on the primary button of the win sheet.
@@ -149,7 +150,7 @@ Future<GameFinishAction?> _showFinishDialog(
   BuildContext context, {
   required Widget Function(BuildContext) child,
 }) {
-  return showDialog<GameFinishAction>(
+  return showAppDialog<GameFinishAction>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) {
@@ -214,14 +215,16 @@ class _FinishCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: iconBackground,
-                  shape: BoxShape.circle,
+              child: PopIn(
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: iconBackground,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 32, color: iconForeground),
                 ),
-                child: Icon(icon, size: 32, color: iconForeground),
               ),
             ),
             const SizedBox(height: 12),
@@ -240,79 +243,88 @@ class _FinishCard extends StatelessWidget {
             ),
             if (trophy != null) ...[
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: colors?.goldContainer ?? scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(kRadiusLg),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.emoji_events,
-                      size: 20,
-                      color:
-                          colors?.onGoldContainer ??
-                          scheme.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'Piala ${trophy!.label} diraih!',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color:
-                              colors?.onGoldContainer ??
-                              scheme.onSecondaryContainer,
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 140),
+                slide: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color:
+                        colors?.goldContainer ?? scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(kRadiusLg),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.emoji_events,
+                        size: 20,
+                        color:
+                            colors?.onGoldContainer ??
+                            scheme.onSecondaryContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Piala ${trophy!.label} diraih!',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color:
+                                colors?.onGoldContainer ??
+                                scheme.onSecondaryContainer,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
             if (stats.isNotEmpty) ...[
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: highlight,
-                  borderRadius: BorderRadius.circular(kRadiusLg),
-                ),
-                child: Row(
-                  children: [
-                    for (final stat in stats)
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              stat.label,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                stat.value,
-                                style: AppTextStyles.mono.copyWith(
-                                  color: stat.gold
-                                      ? (theme.extension<AppColors>()?.gold ??
-                                            scheme.tertiary)
-                                      : scheme.onSurface,
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 190),
+                slide: 8,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: highlight,
+                    borderRadius: BorderRadius.circular(kRadiusLg),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final stat in stats)
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                stat.label,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  stat.value,
+                                  style: AppTextStyles.mono.copyWith(
+                                    color: stat.gold
+                                        ? (theme.extension<AppColors>()?.gold ??
+                                              scheme.tertiary)
+                                        : scheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

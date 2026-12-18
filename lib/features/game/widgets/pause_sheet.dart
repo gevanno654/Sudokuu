@@ -6,6 +6,7 @@ import '../../../core/formatters.dart';
 import '../../../state/game_controller.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/confirm_dialog.dart';
+import '../../../widgets/motion.dart';
 
 /// Centered pause card with a session summary and resume/exit actions.
 ///
@@ -15,8 +16,8 @@ Future<void> showPauseSheet(
   BuildContext context, {
   required GameController controller,
   required VoidCallback onExit,
-}) {
-  return showDialog<void>(
+}) async {
+  await showAppDialog<Object?>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) {
@@ -37,17 +38,19 @@ Future<void> showPauseSheet(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: scheme.secondaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.pause,
-                        size: 28,
-                        color: scheme.onSecondaryContainer,
+                    child: PopIn(
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: scheme.secondaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.pause,
+                          size: 28,
+                          color: scheme.onSecondaryContainer,
+                        ),
                       ),
                     ),
                   ),

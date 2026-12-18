@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../state/game_controller.dart';
 
@@ -15,20 +18,28 @@ class SudokuBoard extends StatefulWidget {
 }
 
 class _SudokuBoardState extends State<SudokuBoard>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _flash;
+  late final AnimationController _shake;
   Set<int> _flashCells = const {};
   int _seenFlashEvent = 0;
+  int _seenMistakes = 0;
+  int? _shakeIndex;
 
   @override
   void initState() {
     super.initState();
     _seenFlashEvent = widget.controller.flashEvent;
     _flashCells = widget.controller.flashCells;
+    _seenMistakes = widget.controller.mistakes;
     _flash = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
     )..value = 1;
+    _shake = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
     widget.controller.addListener(_onControllerChanged);
   }
 
@@ -39,7 +50,10 @@ class _SudokuBoardState extends State<SudokuBoard>
       oldWidget.controller.removeListener(_onControllerChanged);
       _seenFlashEvent = widget.controller.flashEvent;
       _flashCells = widget.controller.flashCells;
+      _seenMistakes = widget.controller.mistakes;
+      _shakeIndex = null;
       _flash.value = 1;
+      _shake.value = 0;
       widget.controller.addListener(_onControllerChanged);
     }
   }
@@ -48,15 +62,25 @@ class _SudokuBoardState extends State<SudokuBoard>
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
     _flash.dispose();
+    _shake.dispose();
     super.dispose();
   }
 
   void _onControllerChanged() {
-    final event = widget.controller.flashEvent;
-    if (event == _seenFlashEvent) return;
-    _seenFlashEvent = event;
-    _flashCells = widget.controller.flashCells;
-    _flash.forward(from: 0);
+    final controller = widget.controller;
+    final event = controller.flashEvent;
+    if (event != _seenFlashEvent) {
+      _seenFlashEvent = event;
+      _flashCells = controller.flashCells;
+      _flash.forward(from: 0);
+    }
+    if (controller.mistakes > _seenMistakes) {
+      _seenMistakes = controller.mistakes;
+      _shakeIndex = controller.selectedIndex;
+      _shake.forward(from: 0);
+    } else if (controller.mistakes < _seenMistakes) {
+      _seenMistakes = controller.mistakes;
+    }
   }
 
   /// Full flash for the first 85% of the second, then a linear fade.
@@ -81,9 +105,14 @@ class _SudokuBoardState extends State<SudokuBoard>
         ),
         clipBehavior: Clip.antiAlias,
         child: AnimatedBuilder(
-          animation: Listenable.merge([widget.controller, _flash]),
+          animation: Listenable.merge([widget.controller, _flash, _shake]),
           builder: (context, _) {
             final strength = _flashStrength;
+            final shakeT = _shake.value;
+            final shaking = _shakeIndex != null && shakeT > 0 && shakeT < 1;
+            final shakeDx = shaking
+                ? math.sin(shakeT * math.pi * 4) * (1 - shakeT) * 4.5
+                : 0.0;
             return Column(
               children: [
                 for (var row = 0; row < 9; row++)
@@ -92,15 +121,21 @@ class _SudokuBoardState extends State<SudokuBoard>
                       children: [
                         for (var col = 0; col < 9; col++)
                           Expanded(
-                            child: _BoardCell(
-                              controller: widget.controller,
-                              index: row * 9 + col,
-                              row: row,
-                              col: col,
-                              flashStrength:
-                                  _flashCells.contains(row * 9 + col)
-                                      ? strength
-                                      : 0,
+                            child: Transform.translate(
+                              offset: Offset(
+                                (row * 9 + col == _shakeIndex) ? shakeDx : 0,
+                                0,
+                              ),
+                              child: _BoardCell(
+                                controller: widget.controller,
+                                index: row * 9 + col,
+                                row: row,
+                                col: col,
+                                flashStrength:
+                                    _flashCells.contains(row * 9 + col)
+                                        ? strength
+                                        : 0,
+                              ),
                             ),
                           ),
                       ],
@@ -190,38 +225,64 @@ class _BoardCell extends StatelessWidget {
 
     final Widget content;
     if (value != 0) {
-      content = Text(
-        '$value',
-        style: theme.textTheme.headlineMedium?.copyWith(color: textColor),
+      content = TweenAnimationBuilder<double>(
+        key: ValueKey('cell-digit-$index-$value'),
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: AppMotion.enter,
+        curve: Curves.easeOutBack,
+        builder: (context, t, child) {
+          return Transform.scale(
+            scale: 0.55 + 0.45 * t,
+            child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+          );
+        },
+        child: Text(
+          '$value',
+          style: theme.textTheme.headlineMedium?.copyWith(color: textColor),
+        ),
       );
     } else if (notes.isNotEmpty) {
       final noteColor =
           selected && !flashing ? scheme.onPrimary : scheme.onSurfaceVariant;
-      content = Padding(
-        padding: const EdgeInsets.all(1),
-        child: Column(
-          children: [
-            for (var n = 0; n < 3; n++)
-              Expanded(
-                child: Row(
-                  children: [
-                    for (var m = 0; m < 3; m++)
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            notes.contains(n * 3 + m + 1) ? '${n * 3 + m + 1}' : '',
-                            style: AppTextStyles.mono.copyWith(
-                              fontSize: 9,
-                              height: 1,
-                              color: noteColor,
+      content = TweenAnimationBuilder<double>(
+        key: ValueKey('cell-notes-$index-${notes.join(',')}'),
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: AppMotion.fast,
+        curve: Curves.easeOut,
+        builder: (context, t, child) {
+          return Opacity(
+            opacity: t.clamp(0.0, 1.0),
+            child: Transform.scale(scale: 0.9 + 0.1 * t, child: child),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: Column(
+            children: [
+              for (var n = 0; n < 3; n++)
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (var m = 0; m < 3; m++)
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              notes.contains(n * 3 + m + 1)
+                                  ? '${n * 3 + m + 1}'
+                                  : '',
+                              style: AppTextStyles.mono.copyWith(
+                                fontSize: 9,
+                                height: 1,
+                                color: noteColor,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     } else {
@@ -236,6 +297,8 @@ class _BoardCell extends StatelessWidget {
       child: Material(
         key: ValueKey('cell-bg-$index'),
         color: background,
+        animationDuration: AppMotion.fast,
+        animateColor: true,
         child: InkWell(
           key: ValueKey('cell-$index'),
           onTap: () => controller.selectCell(index),
@@ -248,14 +311,18 @@ class _BoardCell extends StatelessWidget {
               ),
               // Keep filled cells readable while selected: show selection with
               // an outline instead of covering the digit's own colors.
-              if (selectedWithValue)
-                IgnorePointer(
+              AnimatedOpacity(
+                opacity: selectedWithValue ? 1 : 0,
+                duration: AppMotion.fast,
+                curve: AppMotion.emphasized,
+                child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border.all(color: scheme.primary, width: 2.5),
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),

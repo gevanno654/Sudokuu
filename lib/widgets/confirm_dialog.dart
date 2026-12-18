@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_buttons.dart';
+import 'motion.dart';
 
 /// Confirmation dialog used before replacing a saved session.
 ///
@@ -12,7 +13,7 @@ Future<bool> showConfirmDialog(
   String confirmLabel = 'Ganti',
   String cancelLabel = 'Batal',
 }) async {
-  final result = await showDialog<bool>(
+  final result = await showAppDialog<bool>(
     context: context,
     builder: (dialogContext) {
       final theme = Theme.of(dialogContext);

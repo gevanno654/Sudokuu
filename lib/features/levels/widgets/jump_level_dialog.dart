@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/app_constants.dart';
 import '../../../widgets/app_buttons.dart';
+import '../../../widgets/motion.dart';
 
 /// Asks for a level number and returns it, or null when dismissed.
 ///
@@ -11,7 +12,7 @@ Future<int?> showJumpLevelDialog(
   BuildContext context, {
   required int initialLevel,
 }) {
-  return showDialog<int>(
+  return showAppDialog<int>(
     context: context,
     builder: (dialogContext) => _JumpLevelDialog(initialLevel: initialLevel),
   );

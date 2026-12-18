@@ -8,6 +8,7 @@ import '../../data/models/game_session.dart';
 import '../../state/app_state.dart';
 import '../../state/game_controller.dart';
 import '../../widgets/loading_overlay.dart';
+import '../../widgets/motion.dart';
 import '../settings/settings_screen.dart';
 import 'widgets/game_finish_action.dart';
 import 'widgets/game_top_bar.dart';
@@ -220,21 +221,38 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             builder: (context, _) {
               return Column(
                 children: [
-                  GameTopBar(
-                    onPause: _openPause,
-                    onSettings: _openSettings,
-                    monthlyPoints: _app.progress.monthlyPoints,
+                  FadeSlideIn(
+                    child: GameTopBar(
+                      onPause: _openPause,
+                      onSettings: _openSettings,
+                      monthlyPoints: _app.progress.monthlyPoints,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  StatusStrip(controller: controller),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 30),
+                    child: StatusStrip(controller: controller),
+                  ),
                   const SizedBox(height: 12),
                   Expanded(
-                    child: Center(child: SudokuBoard(controller: controller)),
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 60),
+                      slide: 10,
+                      child: Center(
+                        child: SudokuBoard(controller: controller),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  ToolsRow(controller: controller),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 90),
+                    child: ToolsRow(controller: controller),
+                  ),
                   const SizedBox(height: 12),
-                  NumberPad(controller: controller),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: NumberPad(controller: controller),
+                  ),
                 ],
               );
             },

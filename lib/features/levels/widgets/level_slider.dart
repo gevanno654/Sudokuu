@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
 import '../../../core/app_constants.dart';
+import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../data/models/progress.dart';
+import '../../../widgets/motion.dart';
 
 /// Level selector: prev/next controls, trophy box, and jump-to-level title.
 class LevelSlider extends StatelessWidget {
@@ -32,10 +34,7 @@ class LevelSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = theme.extension<AppColors>();
-    final tier = TrophyTier.forLevel(level);
+    final scheme = Theme.of(context).colorScheme;
     final unlocked = level <= currentLevel;
 
     return Column(
@@ -61,68 +60,29 @@ class LevelSlider extends StatelessWidget {
                   onTap: () => onJump(level),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: unlocked
-                                ? (colors?.goldContainer ??
-                                    scheme.secondaryContainer)
-                                : scheme.surfaceContainer,
-                            borderRadius: BorderRadius.circular(kRadiusMd),
-                          ),
-                          child: Icon(
-                            unlocked ? Icons.emoji_events : Icons.lock,
-                            size: 22,
-                            color: unlocked
-                                ? (colors?.onGoldContainer ??
-                                    scheme.onSecondaryContainer)
-                                : scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      'Level $level',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.titleLarge,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '${progress.completedStages(level)}/'
-                                    '$kStagesPerLevel',
-                                    style: AppTextStyles.mono.copyWith(
-                                      fontSize: 12,
-                                      color: scheme.primary,
-                                    ),
-                                  ),
-                                ],
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.enter,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        return FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: animation.drive(
+                              Tween<double>(begin: 0.96, end: 1.0).chain(
+                                CurveTween(curve: AppMotion.emphasized),
                               ),
-                              Text(
-                                unlocked
-                                    ? 'Piala ${tier.label} • '
-                                        'Stage $kStagesPerLevel'
-                                    : 'Piala ${tier.label} • Terkunci',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                            ),
+                            child: child,
                           ),
-                        ),
-                      ],
+                        );
+                      },
+                      child: _LevelSummary(
+                        key: ValueKey(level),
+                        level: level,
+                        unlocked: unlocked,
+                        completed: progress.completedStages(level),
+                      ),
                     ),
                   ),
                 ),
@@ -145,7 +105,9 @@ class LevelSlider extends StatelessWidget {
           children: [
             for (final delta in [-1, 0, 1])
               if (level + delta >= 1 && level + delta <= kLevelCount)
-                Container(
+                AnimatedContainer(
+                  duration: AppMotion.fast,
+                  curve: AppMotion.emphasized,
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   width: delta == 0 ? 24 : 8,
                   height: 8,
@@ -156,6 +118,88 @@ class LevelSlider extends StatelessWidget {
                   ),
                 ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+class _LevelSummary extends StatelessWidget {
+  const _LevelSummary({
+    super.key,
+    required this.level,
+    required this.unlocked,
+    required this.completed,
+  });
+
+  final int level;
+  final bool unlocked;
+  final int completed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>();
+    final tier = TrophyTier.forLevel(level);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: unlocked
+                ? (colors?.goldContainer ?? scheme.secondaryContainer)
+                : scheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(kRadiusMd),
+          ),
+          child: Icon(
+            unlocked ? Icons.emoji_events : Icons.lock,
+            size: 22,
+            color: unlocked
+                ? (colors?.onGoldContainer ?? scheme.onSecondaryContainer)
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      'Level $level',
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '$completed/$kStagesPerLevel',
+                    style: AppTextStyles.mono.copyWith(
+                      fontSize: 12,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                unlocked
+                    ? 'Piala ${tier.label} • '
+                        'Stage $kStagesPerLevel'
+                    : 'Piala ${tier.label} • Terkunci',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -180,22 +224,26 @@ class _ArrowButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: scheme.surfaceContainerLowest,
-        shape: CircleBorder(side: BorderSide(color: scheme.outlineVariant)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          onLongPress: onLongPress,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(
-              icon,
-              size: 20,
-              color: onPressed == null
-                  ? scheme.onSurfaceVariant.withValues(alpha: 0.4)
-                  : scheme.onSurface,
+      child: PressableScale(
+        enabled: onPressed != null,
+        pressedScale: 0.9,
+        child: Material(
+          color: scheme.surfaceContainerLowest,
+          shape: CircleBorder(side: BorderSide(color: scheme.outlineVariant)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            onLongPress: onLongPress,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(
+                icon,
+                size: 20,
+                color: onPressed == null
+                    ? scheme.onSurfaceVariant.withValues(alpha: 0.4)
+                    : scheme.onSurface,
+              ),
             ),
           ),
         ),

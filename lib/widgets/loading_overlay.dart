@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/app_motion.dart';
 import 'app_logo.dart';
 
 /// Full-screen scrim with a pulsing logo while a puzzle is prepared.
@@ -58,12 +59,16 @@ class _PulsingLogoState extends State<_PulsingLogo>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(
-        begin: 0.45,
-        end: 1,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
+    return AnimatedBuilder(
+      animation: _controller,
       child: const AppLogo(size: 72, showNumbers: true),
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_controller.value);
+        return Opacity(
+          opacity: 0.45 + 0.55 * t,
+          child: Transform.scale(scale: 0.92 + 0.08 * t, child: child),
+        );
+      },
     );
   }
 }
@@ -80,7 +85,8 @@ Future<T> withLoadingOverlay<T>(
   final route = PageRouteBuilder<void>(
     opaque: false,
     barrierDismissible: false,
-    transitionDuration: const Duration(milliseconds: 180),
+    transitionDuration: AppMotion.enter,
+    reverseTransitionDuration: AppMotion.exit,
     pageBuilder: (_, _, _) => const LoadingOverlay(),
     transitionsBuilder: (_, animation, _, child) {
       return FadeTransition(opacity: animation, child: child);

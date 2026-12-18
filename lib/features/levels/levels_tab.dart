@@ -9,6 +9,7 @@ import '../../widgets/app_icon_button.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/loading_overlay.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/points_badge.dart';
 import '../game/game_screen.dart';
 import '../settings/settings_screen.dart';
@@ -293,34 +294,38 @@ class _ActionButton extends StatelessWidget {
     final background = primary ? scheme.primary : scheme.secondaryContainer;
     final foreground = primary ? scheme.onPrimary : scheme.onSecondaryContainer;
 
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: FilledButton(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: background,
-          foregroundColor: foreground,
-          disabledBackgroundColor: scheme.surfaceContainerHighest,
-          disabledForegroundColor: scheme.onSurfaceVariant,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
+    return PressableScale(
+      enabled: onPressed != null,
+      pressedScale: 0.98,
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: FilledButton(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: background,
+            foregroundColor: foreground,
+            disabledBackgroundColor: scheme.surfaceContainerHighest,
+            disabledForegroundColor: scheme.onSurfaceVariant,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(kRadiusMd),
+            ),
+            textStyle: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          textStyle: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 20),
-                const SizedBox(width: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 8),
+                ],
+                Text(label),
               ],
-              Text(label),
-            ],
+            ),
           ),
         ),
       ),

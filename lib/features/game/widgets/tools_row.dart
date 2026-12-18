@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_constants.dart';
+import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../state/game_controller.dart';
+import '../../../widgets/motion.dart';
 
 /// Erase, notes toggle, and hint tools shown above the number pad.
 class ToolsRow extends StatelessWidget {
@@ -92,48 +94,65 @@ class _ToolCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final foreground = active ? scheme.onSecondaryContainer : scheme.onSurface;
 
-    final card = Material(
-      color: active ? scheme.secondaryContainer : scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: BorderSide(
-          color: active ? scheme.primary : scheme.outlineVariant,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 22, color: foreground),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: foreground,
-                        ),
+    return PressableScale(
+      enabled: onTap != null,
+      child: AnimatedOpacity(
+        opacity: dimmed ? 0.5 : 1,
+        duration: AppMotion.fast,
+        curve: Curves.easeOut,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.emphasized,
+          decoration: BoxDecoration(
+            color: active
+                ? scheme.secondaryContainer
+                : scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(kRadiusMd),
+            border: Border.all(
+              color: active ? scheme.primary : scheme.outlineVariant,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(kRadiusMd),
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 8,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, size: 22, color: foreground),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: foreground,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  if (badge != null)
+                    Positioned(top: 6, right: 8, child: badge!),
+                ],
               ),
             ),
-            if (badge != null)
-              Positioned(top: 6, right: 8, child: badge!),
-          ],
+          ),
         ),
       ),
     );
-
-    return dimmed ? Opacity(opacity: 0.5, child: card) : card;
   }
 }
 
@@ -157,20 +176,42 @@ class _Badge extends StatelessWidget {
       color: foreground,
       fontWeight: FontWeight.w700,
     );
-    return Container(
+    final textStyle = mono
+        ? AppTextStyles.mono.copyWith(
+            fontSize: 11,
+            color: foreground,
+          )
+        : style;
+
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.emphasized,
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        text,
-        style: mono
-            ? AppTextStyles.mono.copyWith(
-                fontSize: 11,
-                color: foreground,
-              )
-            : style,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 160),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: animation.drive(
+                Tween<double>(begin: 0.78, end: 1.0)
+                    .chain(CurveTween(curve: AppMotion.emphasized)),
+              ),
+              child: child,
+            ),
+          );
+        },
+        child: Text(
+          text,
+          key: ValueKey(text),
+          style: textStyle,
+        ),
       ),
     );
   }
