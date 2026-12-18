@@ -7,6 +7,10 @@ import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../state/game_controller.dart';
 
+const double _boardRadius = 12;
+const double _boardBorderWidth = 2;
+const double _outerBorderOpacity = 0.65;
+
 /// 9x9 board with block separators, selection, peers, and same-value hints.
 class SudokuBoard extends StatefulWidget {
   const SudokuBoard({super.key, required this.controller});
@@ -96,54 +100,67 @@ class _SudokuBoardState extends State<SudokuBoard>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final outerBorderColor = scheme.onSurface.withValues(
+      alpha: _outerBorderOpacity,
+    );
     return AspectRatio(
       aspectRatio: 1,
       child: Container(
+        padding: const EdgeInsets.all(_boardBorderWidth),
         decoration: BoxDecoration(
-          border: Border.all(color: scheme.onSurface, width: 2),
-          borderRadius: BorderRadius.circular(12),
+          color: scheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(_boardRadius),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([widget.controller, _flash, _shake]),
-          builder: (context, _) {
-            final strength = _flashStrength;
-            final shakeT = _shake.value;
-            final shaking = _shakeIndex != null && shakeT > 0 && shakeT < 1;
-            final shakeDx = shaking
-                ? math.sin(shakeT * math.pi * 4) * (1 - shakeT) * 4.5
-                : 0.0;
-            return Column(
-              children: [
-                for (var row = 0; row < 9; row++)
-                  Expanded(
-                    child: Row(
-                      children: [
-                        for (var col = 0; col < 9; col++)
-                          Expanded(
-                            child: Transform.translate(
-                              offset: Offset(
-                                (row * 9 + col == _shakeIndex) ? shakeDx : 0,
-                                0,
-                              ),
-                              child: _BoardCell(
-                                controller: widget.controller,
-                                index: row * 9 + col,
-                                row: row,
-                                col: col,
-                                flashStrength:
-                                    _flashCells.contains(row * 9 + col)
-                                        ? strength
-                                        : 0,
+        foregroundDecoration: BoxDecoration(
+          border: Border.all(
+            color: outerBorderColor,
+            width: _boardBorderWidth,
+          ),
+          borderRadius: BorderRadius.circular(_boardRadius),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(_boardRadius - _boardBorderWidth),
+          child: AnimatedBuilder(
+            animation: Listenable.merge([widget.controller, _flash, _shake]),
+            builder: (context, _) {
+              final strength = _flashStrength;
+              final shakeT = _shake.value;
+              final shaking = _shakeIndex != null && shakeT > 0 && shakeT < 1;
+              final shakeDx = shaking
+                  ? math.sin(shakeT * math.pi * 4) * (1 - shakeT) * 4.5
+                  : 0.0;
+              return Column(
+                children: [
+                  for (var row = 0; row < 9; row++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var col = 0; col < 9; col++)
+                            Expanded(
+                              child: Transform.translate(
+                                offset: Offset(
+                                  (row * 9 + col == _shakeIndex) ? shakeDx : 0,
+                                  0,
+                                ),
+                                child: _BoardCell(
+                                  controller: widget.controller,
+                                  index: row * 9 + col,
+                                  row: row,
+                                  col: col,
+                                  flashStrength:
+                                      _flashCells.contains(row * 9 + col)
+                                          ? strength
+                                          : 0,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
