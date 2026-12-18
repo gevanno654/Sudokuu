@@ -74,26 +74,59 @@ class AppFeedbackService extends FeedbackService {
 }
 
 /// Plays assets through the `audioplayers` plugin.
+///
+/// Each effect gets a small pool of preloaded players. All players mix with
+/// each other and with other apps instead of requesting audio focus, so one
+/// effect can never interrupt another while it is still playing.
 class AudioPlayersBackend implements AudioBackend {
-  final List<AudioPlayer> _players = [];
-  int _next = 0;
+  static final AudioContext _audioContext = AudioContext(
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.game,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+    iOS: AudioContextIOS(
+      options: const {AVAudioSessionOptions.mixWithOthers},
+    ),
+  );
+
+  final Map<String, Future<AudioPool>> _pools = {};
+
+  Future<AudioPool> _poolFor(String asset) {
+    return _pools.putIfAbsent(
+      asset,
+      () => AudioPool.create(
+        source: AssetSource(asset),
+        audioContext: _audioContext,
+        minPlayers: 2,
+        maxPlayers: 3,
+      ),
+    );
+  }
 
   @override
   Future<void> play(String asset) async {
-    if (_players.length < 3) {
-      _players.add(AudioPlayer()..setReleaseMode(ReleaseMode.stop));
+    final future = _poolFor(asset);
+    try {
+      final pool = await future;
+      await pool.start();
+    } catch (_) {
+      // Audio is optional; never let a playback failure interrupt the game.
+      if (identical(_pools[asset], future)) _pools.remove(asset);
     }
-    final player = _players[_next];
-    _next = (_next + 1) % _players.length;
-    await player.play(AssetSource(asset));
   }
 
   @override
   Future<void> dispose() async {
-    for (final player in _players) {
-      await player.dispose();
+    final pools = _pools.values.toList();
+    _pools.clear();
+    for (final pool in pools) {
+      try {
+        await (await pool).dispose();
+      } catch (_) {
+        // Ignore players that failed to initialize.
+      }
     }
-    _players.clear();
   }
 }
 
