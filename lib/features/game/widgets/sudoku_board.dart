@@ -138,16 +138,19 @@ class _BoardCell extends StatelessWidget {
 
     final flashing = flashStrength > 0;
     final selected = controller.isSelected(index);
+    final value = controller.entries[index];
+    final hasValue = value != 0;
+    final selectedWithValue = selected && hasValue;
     final wrong = controller.isWrong(index);
     final sameValue = controller.isSameValue(index);
     final peer = controller.isPeer(index);
 
     final Color normalBackground;
-    if (selected) {
+    if (selected && !hasValue) {
       normalBackground = scheme.primary;
     } else if (wrong) {
       normalBackground = scheme.errorContainer;
-    } else if (sameValue) {
+    } else if (sameValue && !selected) {
       normalBackground = scheme.secondaryContainer;
     } else if (peer) {
       normalBackground = scheme.surfaceContainerLow;
@@ -158,12 +161,11 @@ class _BoardCell extends StatelessWidget {
         ? Color.lerp(normalBackground, appColors.flashContainer, flashStrength)!
         : normalBackground;
 
-    final value = controller.entries[index];
     final given = controller.isGiven(index);
     final notes = controller.notesFor(index);
 
     Color textColor;
-    if (selected && !flashing) {
+    if (selected && !flashing && !hasValue) {
       textColor = scheme.onPrimary;
     } else if (wrong) {
       textColor = scheme.error;
@@ -237,9 +239,24 @@ class _BoardCell extends StatelessWidget {
         child: InkWell(
           key: ValueKey('cell-$index'),
           onTap: () => controller.selectCell(index),
-          child: DecoratedBox(
-            decoration: BoxDecoration(border: border),
-            child: Center(child: content),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(border: border),
+                child: Center(child: content),
+              ),
+              // Keep filled cells readable while selected: show selection with
+              // an outline instead of covering the digit's own colors.
+              if (selectedWithValue)
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: scheme.primary, width: 2.5),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
