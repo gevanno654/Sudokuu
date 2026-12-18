@@ -7,7 +7,7 @@ import '../../../core/app_theme.dart';
 import '../../../data/models/progress.dart';
 import '../../../widgets/motion.dart';
 
-/// Level selector: prev/next controls, trophy box, and jump-to-level title.
+/// Level selector: prev/next controls, trophy box, and level summary.
 class LevelSlider extends StatelessWidget {
   const LevelSlider({
     super.key,
@@ -18,7 +18,6 @@ class LevelSlider extends StatelessWidget {
     required this.onNext,
     required this.onPrevTen,
     required this.onNextTen,
-    required this.onJump,
   });
 
   final int level;
@@ -30,7 +29,6 @@ class LevelSlider extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onPrevTen;
   final VoidCallback onNextTen;
-  final ValueChanged<int> onJump;
 
   @override
   Widget build(BuildContext context) {
@@ -55,34 +53,30 @@ class LevelSlider extends StatelessWidget {
                 onLongPress: level > 1 ? onPrevTen : null,
               ),
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(kRadiusMd),
-                  onTap: () => onJump(level),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: AnimatedSwitcher(
-                      duration: AppMotion.enter,
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder: (child, animation) {
-                        return FadeTransition(
-                          opacity: animation,
-                          child: ScaleTransition(
-                            scale: animation.drive(
-                              Tween<double>(begin: 0.96, end: 1.0).chain(
-                                CurveTween(curve: AppMotion.emphasized),
-                              ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.enter,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: animation.drive(
+                            Tween<double>(begin: 0.96, end: 1.0).chain(
+                              CurveTween(curve: AppMotion.emphasized),
                             ),
-                            child: child,
                           ),
-                        );
-                      },
-                      child: _LevelSummary(
-                        key: ValueKey(level),
-                        level: level,
-                        unlocked: unlocked,
-                        completed: progress.completedStages(level),
-                      ),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _LevelSummary(
+                      key: ValueKey(level),
+                      level: level,
+                      unlocked: unlocked,
+                      completed: progress.completedStages(level),
                     ),
                   ),
                 ),

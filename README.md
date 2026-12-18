@@ -46,8 +46,8 @@ APK hasil build ada di `build\app\outputs\flutter-apk\`.
 - Stage hanya bisa dimainkan berurutan; stage berikutnya terbuka setelah stage
   sebelumnya selesai, dan level berikutnya terbuka setelah 30 stage level
   sebelumnya selesai.
-- Level yang masih terkunci tetap bisa dilihat lewat slider atau dialog
-  "Lompat ke Level", tetapi belum bisa dimainkan.
+- Level yang masih terkunci tetap bisa dilihat lewat slider, tetapi belum bisa
+  dimainkan.
 - Poin stage hanya diberikan sekali per stage; memainkan ulang tidak menambah
   poin. Mode klasik memberi poin setiap kali menang.
 - Poin bulanan direset otomatis saat bulan berganti.

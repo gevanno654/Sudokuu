@@ -135,7 +135,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 
 - Tiga dot merepresentasikan level sebelumnya, saat ini, dan berikutnya; di level 1 dan 10.000 dot tepi yang tidak ada disembunyikan.
 - Tombol prev/next berpindah satu level. **Tekan lama** prev/next berpindah 10 level.
-- Mengetuk judul level membuka dialog "Lompat ke Level" berisi input angka 1–10.000 dan tombol "Buka". Level terkunci tetap bisa dilihat, tetapi aksi main dinonaktifkan.
+- Level terkunci tetap bisa dilihat, tetapi aksi main dinonaktifkan.
 - Pada level terkunci: tombol aksi dinonaktifkan dengan label "Selesaikan level sebelumnya". Pada level selesai (30/30): tombol secondary menjadi "Main Ulang Level" dan memulai stage 1.
 
 ### 7.10 Input, pemuatan, dan pengaturan saat bermain

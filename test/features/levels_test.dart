@@ -7,7 +7,6 @@ import 'package:sudokuu/data/models/game_session.dart';
 import 'package:sudokuu/data/models/progress.dart';
 import 'package:sudokuu/features/game/game_screen.dart';
 import 'package:sudokuu/features/levels/levels_tab.dart';
-import 'package:sudokuu/features/levels/widgets/jump_level_dialog.dart';
 
 import '../helpers/fixtures.dart';
 import '../helpers/test_app.dart';
@@ -61,34 +60,6 @@ void main() {
     await tester.pump();
     expect(find.text('Level 3'), findsOneWidget);
     expect(find.text('Selesaikan level sebelumnya'), findsOneWidget);
-  });
-
-  testWidgets('jump dialog validates 1..10000', (tester) async {
-    int? result;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () async {
-                result = await showJumpLevelDialog(context, initialLevel: 1);
-              },
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('jump-input')), '0');
-    await tester.tap(find.text('Buka'));
-    await tester.pumpAndSettle();
-    expect(result, isNull);
-    await tester.enterText(find.byKey(const ValueKey('jump-input')), '500');
-    await tester.tap(find.text('Buka'));
-    await tester.pumpAndSettle();
-    expect(result, 500);
   });
 
   testWidgets('tapping the active stage starts that stage', (tester) async {

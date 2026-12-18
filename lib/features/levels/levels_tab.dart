@@ -13,7 +13,6 @@ import '../../widgets/motion.dart';
 import '../../widgets/points_badge.dart';
 import '../game/game_screen.dart';
 import '../settings/settings_screen.dart';
-import 'widgets/jump_level_dialog.dart';
 import 'widgets/level_slider.dart';
 import 'widgets/stage_grid.dart';
 
@@ -36,14 +35,6 @@ class _LevelsTabState extends State<LevelsTab> {
     final next = level.clamp(1, kLevelCount);
     if (next == _level) return;
     setState(() => _level = next);
-  }
-
-  Future<void> _jump() async {
-    final level = await showJumpLevelDialog(
-      context,
-      initialLevel: _selectedLevel,
-    );
-    if (level != null) _select(level);
   }
 
   bool _continuesSession(GameSession session, int stage) =>
@@ -132,7 +123,6 @@ class _LevelsTabState extends State<LevelsTab> {
                 onNext: () => _select(level + 1),
                 onPrevTen: () => _select(level - 10),
                 onNextTen: () => _select(level + 10),
-                onJump: (_) => _jump(),
               ),
               const SizedBox(height: 20),
               StageGrid(
