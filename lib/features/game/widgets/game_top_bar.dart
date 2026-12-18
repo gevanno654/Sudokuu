@@ -4,7 +4,7 @@ import '../../../core/formatters.dart';
 import '../../../widgets/app_icon_button.dart';
 import '../../../widgets/points_badge.dart';
 
-/// Pause, monthly points pill, and settings.
+/// Settings, monthly points pill, and pause.
 class GameTopBar extends StatelessWidget {
   const GameTopBar({
     super.key,
@@ -24,9 +24,9 @@ class GameTopBar extends StatelessWidget {
       child: Row(
         children: [
           AppIconButton(
-            icon: Icons.pause,
-            tooltip: 'Jeda Permainan',
-            onPressed: onPause,
+            icon: Icons.settings,
+            tooltip: 'Pengaturan',
+            onPressed: onSettings,
           ),
           Expanded(
             child: Center(
@@ -39,9 +39,9 @@ class GameTopBar extends StatelessWidget {
             ),
           ),
           AppIconButton(
-            icon: Icons.settings,
-            tooltip: 'Pengaturan',
-            onPressed: onSettings,
+            icon: Icons.pause,
+            tooltip: 'Jeda Permainan',
+            onPressed: onPause,
           ),
         ],
       ),
