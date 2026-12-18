@@ -5,13 +5,12 @@ import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../state/game_controller.dart';
 import '../../../widgets/app_buttons.dart';
-import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/motion.dart';
 
 /// Centered pause card with a session summary and resume/exit actions.
 ///
 /// The dialog cannot be dismissed by tapping outside or pressing back; the
-/// player must resume or confirm leaving.
+/// player must resume or leave.
 Future<void> showPauseSheet(
   BuildContext context, {
   required GameController controller,
@@ -113,16 +112,7 @@ Future<void> showPauseSheet(
                   DangerOutlineButton(
                     label: 'Keluar ke Main Menu',
                     icon: Icons.home,
-                    onPressed: () async {
-                      final confirmed = await showConfirmDialog(
-                        dialogContext,
-                        title: 'Keluar ke Main Menu?',
-                        message:
-                            'Progres permainan ini tersimpan dan bisa dilanjutkan '
-                            'dari menu utama.',
-                        confirmLabel: 'Keluar',
-                      );
-                      if (!confirmed || !dialogContext.mounted) return;
+                    onPressed: () {
                       Navigator.of(dialogContext).pop();
                       onExit();
                     },

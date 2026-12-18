@@ -111,7 +111,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 - Catatan: mode pensil menaruh/menghapus kandidat 1–9 per sel. Menaruh angka biasa menghapus catatan sel itu; angka yang sama juga selalu dihapus dari catatan baris/kolom/blok (tidak ada pengaturan untuk mematikan ini).
 - Sorot: sel terpilih disorot cobalt; baris/kolom/blok terkait diberi latar lembut; bila "Sorot Angka Sama" aktif, semua sel bernilai sama ikut disorot.
 - Selesai: seluruh sel terisi benar → lembar kemenangan berisi waktu, kesalahan, poin, dan aksi "Stage Berikutnya" (mode stage) atau "Main Lagi"/"Kembali" (klasik).
-- Jeda: popup jeda menampilkan kesulitan, waktu, kesalahan; aksi "Lanjutkan Permainan" dan "Keluar ke Main Menu" (dengan konfirmasi kecil agar tidak salah keluar).
+- Jeda: popup jeda menampilkan kesulitan, waktu, kesalahan; aksi "Lanjutkan Permainan" dan "Keluar ke Main Menu" yang langsung keluar ke Beranda.
 
 ### 7.7 Navigasi
 
