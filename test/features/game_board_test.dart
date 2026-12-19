@@ -171,6 +171,34 @@ void main() {
     }
   });
 
+  testWidgets('winning makes every cell light up', (tester) async {
+    final solution = List<int>.filled(81, 1);
+    final puzzle = List<int>.from(solution)..[40] = 0;
+    final controller = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+      settings: const Settings(highlightSame: false),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SudokuBoard(controller: controller)),
+      ),
+    );
+    controller.selectCell(40);
+    controller.inputNumber(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 150));
+    final context = tester.element(find.byType(SudokuBoard));
+    final flashColor = AppColors.of(context).flashContainer;
+    for (var index = 0; index < 81; index++) {
+      final material = tester.widget<Material>(
+        find.byKey(ValueKey('cell-bg-$index')),
+      );
+      expect(material.color, flashColor);
+    }
+  });
+
   testWidgets('a completed digit disappears without moving other keys',
       (tester) async {
     // A valid solution with one cell of digit 1 still empty and another empty

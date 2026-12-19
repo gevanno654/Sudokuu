@@ -269,10 +269,13 @@ class GameController extends ChangeNotifier {
   }
 
   void _detectCompletedUnits(int index) {
-    final completedUnits = _unitsAt(index).where(_isUnitComplete);
-    _flashCells
-      ..clear()
-      ..addAll(completedUnits.expand((unit) => unit));
+    _flashCells.clear();
+    if (_isComplete()) {
+      _flashCells.addAll(List<int>.generate(81, (cell) => cell));
+    } else {
+      final completedUnits = _unitsAt(index).where(_isUnitComplete);
+      _flashCells.addAll(completedUnits.expand((unit) => unit));
+    }
     if (_flashCells.isNotEmpty) _flashEvent++;
   }
 

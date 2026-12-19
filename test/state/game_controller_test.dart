@@ -95,6 +95,9 @@ void main() {
     c.selectCell(2);
     c.inputNumber(1);
     expect(c.status, GameStatus.won);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells.length, 81);
+    expect(c.flashCells, containsAll(List<int>.generate(81, (index) => index)));
   });
 
   test('timer ticks only while playing and not paused', () {
