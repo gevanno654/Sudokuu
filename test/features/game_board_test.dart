@@ -113,13 +113,21 @@ void main() {
     expect(text.style?.color, AppColors.of(context).playerDigit);
   });
 
-  testWidgets('a completed unit flashes then returns to normal', (tester) async {
-    // Row 0 is one cell short; filling it does not win the game.
-    final solution = List<int>.filled(81, 1);
-    final puzzle = List<int>.filled(81, 0);
-    for (var col = 1; col < 9; col++) {
-      puzzle[col] = 1;
-    }
+  testWidgets('a completed digit lights dark blue then returns to normal',
+      (tester) async {
+    final solution = SudokuEngine.generateSolution(Random(4));
+    final ones = [
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == 1) i,
+    ];
+    final last = ones.last;
+    final other = [
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == 2 && i ~/ 9 != last ~/ 9) i,
+    ].first;
+    final puzzle = List<int>.of(solution)
+      ..[last] = 0
+      ..[other] = 0;
     final controller = GameController(
       session: fixtureSession(puzzle: puzzle, solution: solution),
       settings: const Settings(highlightSame: false),
@@ -130,22 +138,31 @@ void main() {
         home: Scaffold(body: SudokuBoard(controller: controller)),
       ),
     );
-    controller.selectCell(0);
+    controller.selectCell(last);
     controller.inputNumber(1);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 150));
     final context = tester.element(find.byType(SudokuBoard));
     final flashMaterial = tester.widget<Material>(
-      find.byKey(const ValueKey('cell-bg-1')),
+      find.byKey(ValueKey('cell-bg-${ones.first}')),
     );
     expect(flashMaterial.color, AppColors.of(context).flashContainer);
-    await tester.pump(const Duration(milliseconds: 1100));
-    final normalMaterial = tester.widget<Material>(
-      find.byKey(const ValueKey('cell-bg-1')),
+    final flashText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(ValueKey('cell-${ones.first}')),
+        matching: find.text('1'),
+      ),
     );
-    // Cell 1 is a peer of the still-selected cell 0.
+    expect(flashText.style?.color, Colors.white);
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 150));
+    final normalMaterial = tester.widget<Material>(
+      find.byKey(ValueKey('cell-bg-${ones.first}')),
+    );
     expect(
       normalMaterial.color,
-      Theme.of(context).colorScheme.surfaceContainerLow,
+      Theme.of(context).colorScheme.surfaceContainerLowest,
     );
   });
 

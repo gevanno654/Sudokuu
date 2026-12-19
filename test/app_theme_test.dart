@@ -13,7 +13,7 @@ void main() {
     expect(theme.colorScheme.error, const Color(0xFFBA1A1A));
     expect(AppColors.of(context).gold, const Color(0xFFD97706));
     expect(AppColors.of(context).playerDigit, const Color(0xFF2563EB));
-    expect(AppColors.of(context).flashContainer, const Color(0xFFD6E4FF));
+    expect(AppColors.of(context).flashContainer, const Color(0xFF345DAF));
     expect(theme.textTheme.displayMedium!.fontSize, 32);
     expect(theme.textTheme.displayMedium!.fontWeight, FontWeight.w800);
   });
@@ -25,6 +25,6 @@ void main() {
     expect(theme.colorScheme.surface, const Color(0xFF11131B));
     expect(theme.colorScheme.primary, const Color(0xFFB4C5FF));
     expect(AppColors.of(context).playerDigit, const Color(0xFF8AB4F8));
-    expect(AppColors.of(context).flashContainer, const Color(0xFF1E3A5F));
+    expect(AppColors.of(context).flashContainer, const Color(0xFF345DAF));
   });
 }

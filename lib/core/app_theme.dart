@@ -26,9 +26,8 @@ abstract final class AppTheme {
   static const _successContainer = Color(0xFFDCFCE7);
   static const _onSuccessContainer = Color(0xFF14532D);
   static const _playerDigit = Color(0xFF2563EB);
-  static const _flashContainer = Color(0xFFD6E4FF);
+  static const _flashContainer = Color(0xFF345DAF);
   static const _playerDigitDark = Color(0xFF8AB4F8);
-  static const _flashContainerDark = Color(0xFF1E3A5F);
 
   static AppColors _semantic(Brightness brightness) {
     final dark = brightness == Brightness.dark;
@@ -40,7 +39,7 @@ abstract final class AppTheme {
       successContainer: _successContainer,
       onSuccessContainer: _onSuccessContainer,
       playerDigit: dark ? _playerDigitDark : _playerDigit,
-      flashContainer: dark ? _flashContainerDark : _flashContainer,
+      flashContainer: _flashContainer,
     );
   }
 
