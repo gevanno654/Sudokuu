@@ -35,12 +35,12 @@ class _SudokuBoardState extends State<SudokuBoard>
   void initState() {
     super.initState();
     _seenFlashEvent = widget.controller.flashEvent;
-    _flashCells = widget.controller.flashCells;
     _seenMistakes = widget.controller.mistakes;
     _flash = AnimationController(
       vsync: this,
       duration: kBoardFlashDuration,
     )..value = 1;
+    _flash.addStatusListener(_onFlashStatus);
     _shake = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
@@ -54,7 +54,7 @@ class _SudokuBoardState extends State<SudokuBoard>
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onControllerChanged);
       _seenFlashEvent = widget.controller.flashEvent;
-      _flashCells = widget.controller.flashCells;
+      _flashCells = const {};
       _seenMistakes = widget.controller.mistakes;
       _shakeIndex = null;
       _flash.value = 1;
@@ -66,6 +66,7 @@ class _SudokuBoardState extends State<SudokuBoard>
   @override
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
+    _flash.removeStatusListener(_onFlashStatus);
     _flash.dispose();
     _shake.dispose();
     super.dispose();
@@ -76,7 +77,7 @@ class _SudokuBoardState extends State<SudokuBoard>
     final event = controller.flashEvent;
     if (event != _seenFlashEvent) {
       _seenFlashEvent = event;
-      _flashCells = controller.flashCells;
+      setState(() => _flashCells = controller.flashCells);
       _flash.forward(from: 0);
     }
     if (controller.mistakes > _seenMistakes) {
@@ -88,20 +89,12 @@ class _SudokuBoardState extends State<SudokuBoard>
     }
   }
 
-  static const double _flashRiseEnd = 0.22;
-  static const double _flashFadeStart = 0.78;
-
-  /// Eases in over 220 ms, holds, then eases out over the final 220 ms.
-  double get _flashStrength {
-    if (_flashCells.isEmpty) return 0;
-    final t = _flash.value;
-    if (t <= 0 || t >= 1) return 0;
-    if (t < _flashRiseEnd) {
-      return AppMotion.emphasized.transform(t / _flashRiseEnd);
+  void _onFlashStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        _flashCells.isNotEmpty &&
+        mounted) {
+      setState(() => _flashCells = const {});
     }
-    if (t < _flashFadeStart) return 1;
-    final fade = (t - _flashFadeStart) / (1 - _flashFadeStart);
-    return 1 - AppMotion.standard.transform(fade);
   }
 
   @override
@@ -125,53 +118,79 @@ class _SudokuBoardState extends State<SudokuBoard>
           ),
           borderRadius: BorderRadius.circular(_boardRadius),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(_boardRadius - _boardBorderWidth),
-          child: AnimatedBuilder(
-            animation: Listenable.merge([widget.controller, _flash, _shake]),
-            builder: (context, _) {
-              final strength = _flashStrength;
-              final shakeT = _shake.value;
-              final shaking = _shakeIndex != null && shakeT > 0 && shakeT < 1;
-              final shakeDx = shaking
-                  ? math.sin(shakeT * math.pi * 4) * (1 - shakeT) * 4.5
-                  : 0.0;
-              return Column(
-                children: [
-                  for (var row = 0; row < 9; row++)
-                    Expanded(
-                      child: Row(
-                        children: [
-                          for (var col = 0; col < 9; col++)
-                            Expanded(
-                              child: Transform.translate(
-                                offset: Offset(
-                                  (row * 9 + col == _shakeIndex) ? shakeDx : 0,
-                                  0,
-                                ),
-                                child: _BoardCell(
-                                  controller: widget.controller,
-                                  index: row * 9 + col,
-                                  row: row,
-                                  col: col,
-                                  flashStrength:
-                                      _flashCells.contains(row * 9 + col)
-                                          ? strength
-                                          : 0,
+        child: RepaintBoundary(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(
+              _boardRadius - _boardBorderWidth,
+            ),
+            child: AnimatedBuilder(
+              animation: Listenable.merge([widget.controller, _shake]),
+              builder: (context, _) {
+                final shakeT = _shake.value;
+                final shaking =
+                    _shakeIndex != null && shakeT > 0 && shakeT < 1;
+                final shakeDx = shaking
+                    ? math.sin(shakeT * math.pi * 4) * (1 - shakeT) * 4.5
+                    : 0.0;
+                // A small flash set gets per-cell repaint isolation; a full
+                // board repaints every cell anyway, so one layer is cheaper.
+                final isolateCellRepaints =
+                    _flashCells.isNotEmpty && _flashCells.length < 40;
+                return Column(
+                  children: [
+                    for (var row = 0; row < 9; row++)
+                      Expanded(
+                        child: Row(
+                          children: [
+                            for (var col = 0; col < 9; col++)
+                              Expanded(
+                                child: Transform.translate(
+                                  offset: Offset(
+                                    (row * 9 + col == _shakeIndex)
+                                        ? shakeDx
+                                        : 0,
+                                    0,
+                                  ),
+                                  child: _BoardCell(
+                                    controller: widget.controller,
+                                    index: row * 9 + col,
+                                    row: row,
+                                    col: col,
+                                    isolateRepaint: isolateCellRepaints,
+                                    flashAnimation: _flashCells.contains(
+                                      row * 9 + col,
+                                    )
+                                        ? _flash
+                                        : null,
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+const double _flashRiseEnd = 0.24;
+const double _flashFadeStart = 0.76;
+
+/// Eases in over 240 ms, holds, then eases out over the final 240 ms.
+double _flashStrengthAt(double t) {
+  if (t <= 0 || t >= 1) return 0;
+  if (t < _flashRiseEnd) {
+    return AppMotion.standard.transform(t / _flashRiseEnd);
+  }
+  if (t < _flashFadeStart) return 1;
+  final fade = (t - _flashFadeStart) / (1 - _flashFadeStart);
+  return 1 - AppMotion.standard.transform(fade);
 }
 
 class _BoardCell extends StatelessWidget {
@@ -180,22 +199,23 @@ class _BoardCell extends StatelessWidget {
     required this.index,
     required this.row,
     required this.col,
-    required this.flashStrength,
+    required this.isolateRepaint,
+    required this.flashAnimation,
   });
 
   final GameController controller;
   final int index;
   final int row;
   final int col;
-  final double flashStrength;
+  final bool isolateRepaint;
+  final Animation<double>? flashAnimation;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final appColors = AppColors.of(context);
 
-    final flashing = flashStrength > 0;
+    final flashing = flashAnimation != null;
     final selected = controller.isSelected(index);
     final value = controller.entries[index];
     final hasValue = value != 0;
@@ -216,9 +236,6 @@ class _BoardCell extends StatelessWidget {
     } else {
       normalBackground = scheme.surfaceContainerLowest;
     }
-    final background = flashing
-        ? Color.lerp(normalBackground, appColors.flashContainer, flashStrength)!
-        : normalBackground;
 
     final given = controller.isGiven(index);
     final notes = controller.notesFor(index);
@@ -233,9 +250,6 @@ class _BoardCell extends StatelessWidget {
     } else {
       baseTextColor = appColors.playerDigit;
     }
-    final textColor = flashing
-        ? Color.lerp(baseTextColor, Colors.white, flashStrength)!
-        : baseTextColor;
 
     final border = Border(
       right: col == 8
@@ -263,9 +277,10 @@ class _BoardCell extends StatelessWidget {
             child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
           );
         },
-        child: Text(
-          '$value',
-          style: theme.textTheme.headlineMedium?.copyWith(color: textColor),
+        child: _DigitText(
+          value: value,
+          baseColor: baseTextColor,
+          flashAnimation: flashAnimation,
         ),
       );
     } else if (notes.isNotEmpty) {
@@ -321,13 +336,12 @@ class _BoardCell extends StatelessWidget {
           '${value != 0 ? ' angka $value' : ' kosong'}',
       button: true,
       selected: selected,
-      child: Material(
-        key: ValueKey('cell-bg-$index'),
-        color: background,
-        animationDuration: AppMotion.fast,
-        // During a flash the board already interpolates every frame, so let
-        // Material apply the exact color instead of adding a second tween.
-        animateColor: !flashing,
+      child: _CellBackground(
+        index: index,
+        baseColor: normalBackground,
+        flashColor: appColors.flashContainer,
+        isolateRepaint: isolateRepaint,
+        flashAnimation: flashAnimation,
         child: InkWell(
           key: ValueKey('cell-$index'),
           onTap: () => controller.selectCell(index),
@@ -356,6 +370,82 @@ class _BoardCell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Animates only this cell's background, leaving its subtree untouched.
+class _CellBackground extends StatelessWidget {
+  const _CellBackground({
+    required this.index,
+    required this.baseColor,
+    required this.flashColor,
+    required this.isolateRepaint,
+    required this.flashAnimation,
+    required this.child,
+  });
+
+  final int index;
+  final Color baseColor;
+  final Color flashColor;
+  final bool isolateRepaint;
+  final Animation<double>? flashAnimation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = flashAnimation;
+    if (animation == null) {
+      return Material(
+        key: ValueKey('cell-bg-$index'),
+        color: baseColor,
+        animationDuration: AppMotion.fast,
+        child: child,
+      );
+    }
+    final animated = AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final strength = _flashStrengthAt(animation.value);
+        return Material(
+          key: ValueKey('cell-bg-$index'),
+          color: Color.lerp(baseColor, flashColor, strength),
+          animateColor: false,
+          child: child,
+        );
+      },
+    );
+    return isolateRepaint ? RepaintBoundary(child: animated) : animated;
+  }
+}
+
+/// Lerps this digit toward white without rebuilding its parent cell.
+class _DigitText extends StatelessWidget {
+  const _DigitText({
+    required this.value,
+    required this.baseColor,
+    required this.flashAnimation,
+  });
+
+  final int value;
+  final Color baseColor;
+  final Animation<double>? flashAnimation;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.headlineMedium;
+    final animation = flashAnimation;
+    if (animation == null) {
+      return Text('$value', style: style?.copyWith(color: baseColor));
+    }
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        final strength = _flashStrengthAt(animation.value);
+        final color = Color.lerp(baseColor, Colors.white, strength)!;
+        return Text('$value', style: style?.copyWith(color: color));
+      },
     );
   }
 }

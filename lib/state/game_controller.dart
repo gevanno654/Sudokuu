@@ -268,6 +268,9 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
+  /// A placement can complete up to four groups at once: its row, its
+  /// column, its 3x3 box, and the digit that was placed. Merge all of them
+  /// into one flash so none of the transitions cancel another.
   void _detectCompleted(int index, int digit) {
     _flashCells.clear();
     if (_isComplete()) {

@@ -199,6 +199,46 @@ void main() {
     }
   });
 
+  testWidgets('a row and box plus a completed digit all light together',
+      (tester) async {
+    final solution = SudokuEngine.generateSolution(Random(5));
+    const target = 8; // Row 0 and the top-right box.
+    const blocker = 35; // Keeps column 8 from completing.
+    final puzzle = List<int>.of(solution)
+      ..[target] = 0
+      ..[blocker] = 0;
+    final controller = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+      settings: const Settings(highlightSame: false),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SudokuBoard(controller: controller)),
+      ),
+    );
+    controller.selectCell(target);
+    controller.inputNumber(solution[target]);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 150));
+    final context = tester.element(find.byType(SudokuBoard));
+    final flashColor = AppColors.of(context).flashContainer;
+    final digitOutsideUnits = List<int>.generate(81, (index) => index)
+        .firstWhere(
+      (index) =>
+          solution[index] == solution[target] &&
+          index != target &&
+          index ~/ 9 > 2,
+    );
+    for (final index in [0, 16, digitOutsideUnits]) {
+      final material = tester.widget<Material>(
+        find.byKey(ValueKey('cell-bg-$index')),
+      );
+      expect(material.color, flashColor);
+    }
+  });
+
   testWidgets('completing all copies of a digit lights its nine cells',
       (tester) async {
     final solution = SudokuEngine.generateSolution(Random(7));
