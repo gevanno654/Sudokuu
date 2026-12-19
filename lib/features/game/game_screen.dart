@@ -192,6 +192,16 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  void _handleSystemBack() {
+    if (_finished) return;
+    // Wait for the Android back event to finish before presenting the pause
+    // dialog so its entrance transition is not swallowed by the back gesture.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _openPause();
+    });
+  }
+
   Future<void> _openPause() async {
     if (_pauseDialogOpen || controller.status != GameStatus.playing) return;
     _pauseDialogOpen = true;
@@ -223,7 +233,7 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       canPop: _finished,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || _finished) return;
-        _openPause();
+        _handleSystemBack();
       },
       child: Scaffold(
         body: SafeArea(
