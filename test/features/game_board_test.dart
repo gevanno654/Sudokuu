@@ -113,14 +113,13 @@ void main() {
     expect(text.style?.color, AppColors.of(context).playerDigit);
   });
 
-  testWidgets('a completed unit flashes dark blue then returns to normal',
-      (tester) async {
-    // Row 0 is one cell short; filling it does not win the game.
-    final solution = List<int>.filled(81, 1);
-    final puzzle = List<int>.filled(81, 0);
-    for (var col = 1; col < 9; col++) {
-      puzzle[col] = 1;
-    }
+  testWidgets('a completed row and box light up together', (tester) async {
+    final solution = SudokuEngine.generateSolution(Random(5));
+    const target = 8; // Top-right cell, shared by row 0 and the top-right box.
+    const blocker = 35; // Keeps column 8 from completing as well.
+    final puzzle = List<int>.of(solution)
+      ..[target] = 0
+      ..[blocker] = 0;
     final controller = GameController(
       session: fixtureSession(puzzle: puzzle, solution: solution),
       settings: const Settings(highlightSame: false),
@@ -131,33 +130,44 @@ void main() {
         home: Scaffold(body: SudokuBoard(controller: controller)),
       ),
     );
-    controller.selectCell(0);
-    controller.inputNumber(1);
+    controller.selectCell(target);
+    controller.inputNumber(solution[target]);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump(const Duration(milliseconds: 150));
     final context = tester.element(find.byType(SudokuBoard));
-    final flashMaterial = tester.widget<Material>(
-      find.byKey(const ValueKey('cell-bg-1')),
-    );
-    expect(flashMaterial.color, AppColors.of(context).flashContainer);
-    final flashText = tester.widget<Text>(
+    final flashColor = AppColors.of(context).flashContainer;
+    for (final index in [0, 15]) {
+      final material = tester.widget<Material>(
+        find.byKey(ValueKey('cell-bg-$index')),
+      );
+      expect(material.color, flashColor);
+    }
+    final boxText = tester.widget<Text>(
       find.descendant(
-        of: find.byKey(const ValueKey('cell-1')),
-        matching: find.text('1'),
+        of: find.byKey(const ValueKey('cell-15')),
+        matching: find.text('${solution[15]}'),
       ),
     );
-    expect(flashText.style?.color, Colors.white);
+    expect(boxText.style?.color, Colors.white);
+    final untouched = tester.widget<Material>(
+      find.byKey(const ValueKey('cell-bg-9')),
+    );
+    expect(
+      untouched.color,
+      Theme.of(context).colorScheme.surfaceContainerLowest,
+    );
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 150));
-    final normalMaterial = tester.widget<Material>(
-      find.byKey(const ValueKey('cell-bg-1')),
-    );
-    // Cell 1 is a peer of the still-selected cell 0.
-    expect(
-      normalMaterial.color,
-      Theme.of(context).colorScheme.surfaceContainerLow,
-    );
+    for (final index in [0, 15]) {
+      final material = tester.widget<Material>(
+        find.byKey(ValueKey('cell-bg-$index')),
+      );
+      expect(
+        material.color,
+        Theme.of(context).colorScheme.surfaceContainerLow,
+      );
+    }
   });
 
   testWidgets('a completed digit disappears without moving other keys',

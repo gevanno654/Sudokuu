@@ -222,6 +222,28 @@ void main() {
     expect(c.flashCells.length, 21); // 9 + 9 + 9 minus 6 irisan
   });
 
+  test('a placement can light a completed row and box together', () {
+    final solution = SudokuEngine.generateSolution(Random(5));
+    const target = 8; // Top-right cell, shared by row 0 and the top-right box.
+    const blocker = 35; // Keeps column 8 from completing as well.
+    final puzzle = List<int>.of(solution)
+      ..[target] = 0
+      ..[blocker] = 0;
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    c.selectCell(target);
+    c.inputNumber(solution[target]);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells, containsAll([0, 1, 2, 3, 4, 5, 6, 7, 8]));
+    expect(
+      c.flashCells,
+      containsAll([6, 7, 8, 15, 16, 17, 24, 25, 26]),
+    );
+    expect(c.flashCells.length, 15);
+    expect(c.flashCells, isNot(contains(blocker)));
+  });
+
   test('an incomplete unit does not bump the event', () {
     final c = GameController(session: fixtureSession());
     c.selectCell(2);

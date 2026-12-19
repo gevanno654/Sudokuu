@@ -270,24 +270,26 @@ class GameController extends ChangeNotifier {
 
   void _detectCompletedUnits(int index) {
     _flashCells.clear();
+    for (final unit in _unitsAt(index)) {
+      if (_isUnitComplete(unit)) _flashCells.addAll(unit);
+    }
+    if (_flashCells.isNotEmpty) _flashEvent++;
+  }
+
+  /// The row, column, and 3×3 box that contain [index].
+  List<List<int>> _unitsAt(int index) {
     final row = index ~/ 9;
     final col = index % 9;
     final boxRow = (row ~/ 3) * 3;
     final boxCol = (col ~/ 3) * 3;
-
-    final rowCells = [for (var c = 0; c < 9; c++) row * 9 + c];
-    if (_isUnitComplete(rowCells)) _flashCells.addAll(rowCells);
-
-    final colCells = [for (var r = 0; r < 9; r++) r * 9 + col];
-    if (_isUnitComplete(colCells)) _flashCells.addAll(colCells);
-
-    final boxCells = [
-      for (var i = 0; i < 9; i++)
-        (boxRow + i ~/ 3) * 9 + boxCol + i % 3,
+    return [
+      [for (var c = 0; c < 9; c++) row * 9 + c],
+      [for (var r = 0; r < 9; r++) r * 9 + col],
+      [
+        for (var i = 0; i < 9; i++)
+          (boxRow + i ~/ 3) * 9 + boxCol + i % 3,
+      ],
     ];
-    if (_isUnitComplete(boxCells)) _flashCells.addAll(boxCells);
-
-    if (_flashCells.isNotEmpty) _flashEvent++;
   }
 
   bool _isUnitComplete(List<int> indices) {
