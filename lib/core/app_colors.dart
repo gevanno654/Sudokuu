@@ -27,7 +27,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Digits the player placed, distinct from givens and error red.
   final Color playerDigit;
 
-  /// Background of a completed digit while its nine cells briefly light up.
+  /// Background of a completed row, column, or box during its flash.
   final Color flashContainer;
 
   static AppColors of(BuildContext context) =>

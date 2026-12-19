@@ -166,7 +166,7 @@ class GameController extends ChangeNotifier {
     _notes[index] = 0;
 
     if (number == solution[index]) {
-      _detectCompletedDigit(number);
+      _detectCompletedUnits(index);
       _feedback.place();
       _clearPeerNotes(index, number);
       if (_isComplete()) {
@@ -212,7 +212,7 @@ class GameController extends ChangeNotifier {
     final value = solution[index];
     _board[index] = value;
     _notes[index] = 0;
-    _detectCompletedDigit(value);
+    _detectCompletedUnits(index);
     _clearPeerNotes(index, value);
     _hintsLeft--;
     _feedback.place();
@@ -268,14 +268,33 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
-  /// Lights all nine cells of [digit] when that digit has just been completed.
-  void _detectCompletedDigit(int digit) {
+  void _detectCompletedUnits(int index) {
     _flashCells.clear();
-    if (!isDigitComplete(digit)) return;
-    for (var i = 0; i < 81; i++) {
-      if (solution[i] == digit) _flashCells.add(i);
+    final row = index ~/ 9;
+    final col = index % 9;
+    final boxRow = (row ~/ 3) * 3;
+    final boxCol = (col ~/ 3) * 3;
+
+    final rowCells = [for (var c = 0; c < 9; c++) row * 9 + c];
+    if (_isUnitComplete(rowCells)) _flashCells.addAll(rowCells);
+
+    final colCells = [for (var r = 0; r < 9; r++) r * 9 + col];
+    if (_isUnitComplete(colCells)) _flashCells.addAll(colCells);
+
+    final boxCells = [
+      for (var i = 0; i < 9; i++)
+        (boxRow + i ~/ 3) * 9 + boxCol + i % 3,
+    ];
+    if (_isUnitComplete(boxCells)) _flashCells.addAll(boxCells);
+
+    if (_flashCells.isNotEmpty) _flashEvent++;
+  }
+
+  bool _isUnitComplete(List<int> indices) {
+    for (final index in indices) {
+      if (_board[index] != solution[index]) return false;
     }
-    _flashEvent++;
+    return true;
   }
 
   void _clearPeerNotes(int index, int digit) {
