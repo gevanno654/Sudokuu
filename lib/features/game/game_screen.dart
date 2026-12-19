@@ -40,6 +40,7 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   int? _savedSignature;
   bool _pausedInBackground = false;
   bool _finished = false;
+  bool _pauseDialogOpen = false;
 
   @override
   void initState() {
@@ -96,6 +97,7 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_finished) return;
     if (controller.status != GameStatus.playing) {
       _finished = true;
+      setState(() {});
       _finish();
       return;
     }
@@ -191,11 +193,13 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _openPause() async {
-    if (controller.status != GameStatus.playing) return;
+    if (_pauseDialogOpen || controller.status != GameStatus.playing) return;
+    _pauseDialogOpen = true;
     controller.pause();
     await _save();
     if (!mounted) return;
     await showPauseSheet(context, controller: controller, onExit: _backToShell);
+    _pauseDialogOpen = false;
     if (!mounted || _finished) return;
     controller.resume();
   }
@@ -215,46 +219,54 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            children: [
-              FadeSlideIn(
-                child: GameTopBar(
-                  onPause: _openPause,
-                  onSettings: _openSettings,
-                  monthlyPoints: _app.progress.monthlyPoints,
+    return PopScope(
+      canPop: _finished,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _finished) return;
+        _openPause();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              children: [
+                FadeSlideIn(
+                  child: GameTopBar(
+                    onPause: _openPause,
+                    onSettings: _openSettings,
+                    monthlyPoints: _app.progress.monthlyPoints,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 30),
-                child: AnimatedBuilder(
-                  animation: controller,
-                  builder: (context, _) => StatusStrip(controller: controller),
+                const SizedBox(height: 12),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 30),
+                  child: AnimatedBuilder(
+                    animation: controller,
+                    builder: (context, _) =>
+                        StatusStrip(controller: controller),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 60),
-                  slide: 10,
-                  child: Center(child: SudokuBoard(controller: controller)),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: FadeSlideIn(
+                    delay: const Duration(milliseconds: 60),
+                    slide: 10,
+                    child: Center(child: SudokuBoard(controller: controller)),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 90),
-                child: ToolsRow(controller: controller),
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 120),
-                child: NumberPad(controller: controller),
-              ),
-            ],
+                const SizedBox(height: 12),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 90),
+                  child: ToolsRow(controller: controller),
+                ),
+                const SizedBox(height: 12),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 120),
+                  child: NumberPad(controller: controller),
+                ),
+              ],
+            ),
           ),
         ),
       ),
