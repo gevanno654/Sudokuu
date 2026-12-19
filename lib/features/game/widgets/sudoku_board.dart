@@ -251,6 +251,13 @@ class _BoardCell extends StatelessWidget {
       background = scheme.primary;
     } else if (wrong) {
       background = scheme.errorContainer;
+    } else if (selectedWithValue) {
+      // A filled selection uses a softer tint so the digit stays readable and
+      // the cell does not jump out with a full cobalt block.
+      background = Color.alphaBlend(
+        scheme.primary.withValues(alpha: 0.10),
+        scheme.secondaryContainer,
+      );
     } else if (sameValue && !selected) {
       background = scheme.secondaryContainer;
     } else if (peer) {
@@ -292,12 +299,9 @@ class _BoardCell extends StatelessWidget {
         key: ValueKey('cell-digit-$index-$value'),
         tween: Tween<double>(begin: 0, end: 1),
         duration: AppMotion.enter,
-        curve: Curves.easeOutBack,
+        curve: Curves.easeOut,
         builder: (context, t, child) {
-          return Transform.scale(
-            scale: 0.55 + 0.45 * t,
-            child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
-          );
+          return Opacity(opacity: t.clamp(0.0, 1.0), child: child);
         },
         child: Text(
           '$value',
@@ -373,8 +377,8 @@ class _BoardCell extends StatelessWidget {
                 decoration: BoxDecoration(border: border),
                 child: Center(child: content),
               ),
-              // Keep filled cells readable while selected: show selection with
-              // an outline instead of covering the digit's own colors.
+              // Filled cells keep their digit colors; selection is a soft tint
+              // plus a thin border instead of a heavy cobalt frame.
               AnimatedOpacity(
                 opacity: selectedWithValue ? 1 : 0,
                 duration: AppMotion.fast,
@@ -382,7 +386,11 @@ class _BoardCell extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      border: Border.all(color: scheme.primary, width: 2.5),
+                      border: Border.all(
+                        color: (wrong ? scheme.error : scheme.primary)
+                            .withValues(alpha: 0.36),
+                        width: 1.6,
+                      ),
                     ),
                   ),
                 ),
