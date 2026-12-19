@@ -67,6 +67,7 @@ class GameController extends ChangeNotifier {
   int get elapsedSeconds => _elapsedSeconds;
   GameStatus get status => _status;
   bool get isPaused => _isPaused;
+  bool get highlightSame => _settings.highlightSame;
   Difficulty get difficulty => _difficulty;
   GameMode get mode => _mode;
   int get level => _level;
@@ -76,7 +77,8 @@ class GameController extends ChangeNotifier {
 
   /// A cell is locked when it is a given or already holds its solution digit.
   bool isLocked(int index) =>
-      isGiven(index) || (_board[index] != 0 && _board[index] == solution[index]);
+      isGiven(index) ||
+      (_board[index] != 0 && _board[index] == solution[index]);
 
   bool get canEraseSelected {
     final index = _selectedIndex;
@@ -268,17 +270,18 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
-  /// A placement can complete up to four groups at once: its row, its
-  /// column, its 3x3 box, and the digit that was placed. Merge all of them
-  /// into one flash so none of the transitions cancel another.
+  /// Rows, columns, and boxes take priority over the digit flash. A placement
+  /// can complete up to three units at once; only when no unit is completed
+  /// does completing all nine copies of the placed digit light those copies.
   void _detectCompleted(int index, int digit) {
     _flashCells.clear();
     if (_isComplete()) {
       _flashCells.addAll(List<int>.generate(81, (cell) => cell));
     } else {
-      final completedUnits = _unitsAt(index).where(_isUnitComplete);
-      _flashCells.addAll(completedUnits.expand((unit) => unit));
-      if (isDigitComplete(digit)) {
+      final completedUnits = _unitsAt(index).where(_isUnitComplete).toList();
+      if (completedUnits.isNotEmpty) {
+        _flashCells.addAll(completedUnits.expand((unit) => unit));
+      } else if (isDigitComplete(digit)) {
         for (var i = 0; i < 81; i++) {
           if (solution[i] == digit) _flashCells.add(i);
         }
@@ -296,10 +299,7 @@ class GameController extends ChangeNotifier {
     return [
       [for (var c = 0; c < 9; c++) row * 9 + c],
       [for (var r = 0; r < 9; r++) r * 9 + col],
-      [
-        for (var i = 0; i < 9; i++)
-          (boxRow + i ~/ 3) * 9 + boxCol + i % 3,
-      ],
+      [for (var i = 0; i < 9; i++) (boxRow + i ~/ 3) * 9 + boxCol + i % 3],
     ];
   }
 

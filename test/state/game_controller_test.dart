@@ -122,18 +122,21 @@ void main() {
     expect(s.hintsLeft, 3);
   });
 
-  test('pressing the same wrong digit again clears it without a new mistake', () {
-    final c = GameController(session: fixtureSession());
-    c.selectCell(2);
-    c.inputNumber(9);
-    expect(c.mistakes, 1);
-    c.inputNumber(9);
-    expect(c.entries[2], 0);
-    expect(c.mistakes, 1);
-    c.inputNumber(9);
-    expect(c.entries[2], 9);
-    expect(c.mistakes, 2);
-  });
+  test(
+    'pressing the same wrong digit again clears it without a new mistake',
+    () {
+      final c = GameController(session: fixtureSession());
+      c.selectCell(2);
+      c.inputNumber(9);
+      expect(c.mistakes, 1);
+      c.inputNumber(9);
+      expect(c.entries[2], 0);
+      expect(c.mistakes, 1);
+      c.inputNumber(9);
+      expect(c.entries[2], 9);
+      expect(c.mistakes, 2);
+    },
+  );
 
   test('a different wrong digit replaces and adds a mistake', () {
     final c = GameController(session: fixtureSession());
@@ -233,7 +236,7 @@ void main() {
     expect(c.flashCells, containsAll([0, 1, 2, 3, 4, 5, 6, 7, 8]));
   });
 
-  test('one placement can complete a row, column, and box at once', () {
+  test('a placement that fills the last cell flashes all 81 cells', () {
     final solution = List<int>.filled(81, 1);
     final puzzle = List<int>.filled(81, 1)..[0] = 0;
     final c = GameController(
@@ -241,12 +244,12 @@ void main() {
     );
     c.selectCell(0);
     c.inputNumber(1);
+    expect(c.status, GameStatus.won);
     expect(c.flashEvent, 1);
-    expect(c.flashCells, containsAll([0, 8, 9, 20, 72]));
-    expect(c.flashCells.length, 21); // 9 + 9 + 9 minus 6 irisan
+    expect(c.flashCells.length, 81);
   });
 
-  test('a placement can light a completed row and box together', () {
+  test('units take priority over a completed digit', () {
     final solution = SudokuEngine.generateSolution(Random(5));
     const target = 8; // Top-right cell, shared by row 0 and the top-right box.
     const blocker = 35; // Keeps column 8 from completing as well.
@@ -260,18 +263,30 @@ void main() {
     c.inputNumber(solution[target]);
     final expected = <int>{
       for (var i = 0; i < 9; i++) i,
-      6, 7, 8,
-      15, 16, 17,
-      24, 25, 26,
-      for (var i = 0; i < 81; i++)
-        if (solution[i] == solution[target]) i,
+      6,
+      7,
+      8,
+      15,
+      16,
+      17,
+      24,
+      25,
+      26,
     };
+    final digitOutsideUnits = List<int>.generate(81, (index) => index)
+        .firstWhere(
+          (index) =>
+              solution[index] == solution[target] &&
+              index != target &&
+              index ~/ 9 > 2,
+        );
     expect(c.flashEvent, 1);
     expect(c.flashCells.toSet(), expected);
+    expect(c.flashCells, isNot(contains(digitOutsideUnits)));
     expect(c.flashCells, isNot(contains(blocker)));
   });
 
-  test('a placement lights a completed row, column, and box', () {
+  test('a row, column, and box flash without the completed digit', () {
     final solution = SudokuEngine.generateSolution(Random(6));
     const target = 9; // Shared by row 1, column 0, and the top-left box.
     // Leave one cell outside those units empty with a different digit so the
@@ -292,14 +307,36 @@ void main() {
     c.selectCell(target);
     c.inputNumber(solution[target]);
     final expected = <int>{
-      9, 10, 11, 12, 13, 14, 15, 16, 17,
-      0, 18, 27, 36, 45, 54, 63, 72,
-      1, 2, 19, 20,
-      for (var i = 0; i < 81; i++)
-        if (solution[i] == solution[target]) i,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      0,
+      18,
+      27,
+      36,
+      45,
+      54,
+      63,
+      72,
+      1,
+      2,
+      19,
+      20,
     };
+    final digitOutsideUnits = List<int>.generate(81, (index) => index)
+        .firstWhere(
+          (index) =>
+              solution[index] == solution[target] && !expected.contains(index),
+        );
     expect(c.flashEvent, 1);
     expect(c.flashCells.toSet(), expected);
+    expect(c.flashCells, isNot(contains(digitOutsideUnits)));
     expect(c.flashCells, isNot(contains(blocker)));
   });
 

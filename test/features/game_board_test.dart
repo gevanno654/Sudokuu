@@ -25,7 +25,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: GameScreen(session: session),
+        ),
       ),
     );
     expect(find.byKey(const ValueKey('cell-0')), findsOneWidget);
@@ -36,14 +39,18 @@ void main() {
     expect(state.controller.selectedIndex, 2);
   });
 
-  testWidgets('number pad enters a value and a wrong value counts a mistake',
-      (tester) async {
+  testWidgets('number pad enters a value and a wrong value counts a mistake', (
+    tester,
+  ) async {
     final app = await testApp();
     final session = await app.startClassic(Difficulty.medium);
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: GameScreen(session: session),
+        ),
       ),
     );
     final state = tester.state<GameScreenState>(find.byType(GameScreen));
@@ -61,7 +68,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: GameScreen(session: session),
+        ),
       ),
     );
     expect(find.text('00:42'), findsOneWidget);
@@ -74,7 +84,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: app,
-        child: MaterialApp(theme: AppTheme.light, home: GameScreen(session: session)),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: GameScreen(session: session),
+        ),
       ),
     );
     final state = tester.state<GameScreenState>(find.byType(GameScreen));
@@ -87,16 +100,21 @@ void main() {
   testWidgets('status strip shows mistakes and time', (tester) async {
     final controller = GameController(session: fixtureSession(mistakes: 1));
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: StatusStrip(controller: controller))),
+      MaterialApp(
+        home: Scaffold(body: StatusStrip(controller: controller)),
+      ),
     );
     expect(find.text('1 / 3'), findsOneWidget);
     expect(find.text('00:00'), findsOneWidget);
   });
 
-  testWidgets('player digits use the player color while givens stay neutral',
-      (tester) async {
+  testWidgets('player digits use the player color while givens stay neutral', (
+    tester,
+  ) async {
     final entries = List<int>.filled(81, 0)..[2] = 1;
-    final controller = GameController(session: fixtureSession(entries: entries));
+    final controller = GameController(
+      session: fixtureSession(entries: entries),
+    );
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -113,8 +131,9 @@ void main() {
     expect(text.style?.color, AppColors.of(context).playerDigit);
   });
 
-  testWidgets('a row, column, and box completion light up together',
-      (tester) async {
+  testWidgets('a row, column, and box completion light up together', (
+    tester,
+  ) async {
     final solution = SudokuEngine.generateSolution(Random(6));
     const target = 9; // Shared by row 1, column 0, and the top-left box.
     const blocker = 40; // Keeps the game running after the placement.
@@ -138,15 +157,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     final context = tester.element(find.byType(SudokuBoard));
     final flashColor = AppColors.of(context).flashContainer;
+    expect(
+      tester
+          .widget<FadeTransition>(find.byKey(const ValueKey('flash-overlay')))
+          .opacity
+          .value,
+      1,
+    );
     for (final index in [1, 12, 27]) {
-      final material = tester.widget<Material>(
-        find.byKey(ValueKey('cell-bg-$index')),
+      final cell = tester.widget<ColoredBox>(
+        find.byKey(ValueKey('flash-bg-$index')),
       );
-      expect(material.color, flashColor);
+      expect(cell.color, flashColor);
     }
+    expect(find.byKey(const ValueKey('flash-bg-$blocker')), findsNothing);
     final rowText = tester.widget<Text>(
       find.descendant(
-        of: find.byKey(const ValueKey('cell-12')),
+        of: find.byKey(const ValueKey('flash-bg-12')),
         matching: find.text('${solution[12]}'),
       ),
     );
@@ -160,14 +187,12 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 150));
+    expect(find.byKey(const ValueKey('flash-overlay')), findsNothing);
     for (final index in [1, 12, 27]) {
       final material = tester.widget<Material>(
         find.byKey(ValueKey('cell-bg-$index')),
       );
-      expect(
-        material.color,
-        Theme.of(context).colorScheme.surfaceContainerLow,
-      );
+      expect(material.color, Theme.of(context).colorScheme.surfaceContainerLow);
     }
   });
 
@@ -191,16 +216,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     final context = tester.element(find.byType(SudokuBoard));
     final flashColor = AppColors.of(context).flashContainer;
+    expect(
+      tester
+          .widget<FadeTransition>(find.byKey(const ValueKey('flash-overlay')))
+          .opacity
+          .value,
+      1,
+    );
     for (var index = 0; index < 81; index++) {
-      final material = tester.widget<Material>(
-        find.byKey(ValueKey('cell-bg-$index')),
+      final cell = tester.widget<ColoredBox>(
+        find.byKey(ValueKey('flash-bg-$index')),
       );
-      expect(material.color, flashColor);
+      expect(cell.color, flashColor);
     }
   });
 
-  testWidgets('a row and box plus a completed digit all light together',
-      (tester) async {
+  testWidgets('units suppress the completed digit flash', (tester) async {
     final solution = SudokuEngine.generateSolution(Random(5));
     const target = 8; // Row 0 and the top-right box.
     const blocker = 35; // Keeps column 8 from completing.
@@ -226,21 +257,30 @@ void main() {
     final flashColor = AppColors.of(context).flashContainer;
     final digitOutsideUnits = List<int>.generate(81, (index) => index)
         .firstWhere(
-      (index) =>
-          solution[index] == solution[target] &&
-          index != target &&
-          index ~/ 9 > 2,
+          (index) =>
+              solution[index] == solution[target] &&
+              index != target &&
+              index ~/ 9 > 2,
+        );
+    expect(
+      tester
+          .widget<FadeTransition>(find.byKey(const ValueKey('flash-overlay')))
+          .opacity
+          .value,
+      1,
     );
-    for (final index in [0, 16, digitOutsideUnits]) {
-      final material = tester.widget<Material>(
-        find.byKey(ValueKey('cell-bg-$index')),
+    for (final index in [0, 16]) {
+      final cell = tester.widget<ColoredBox>(
+        find.byKey(ValueKey('flash-bg-$index')),
       );
-      expect(material.color, flashColor);
+      expect(cell.color, flashColor);
     }
+    expect(find.byKey(ValueKey('flash-bg-$digitOutsideUnits')), findsNothing);
   });
 
-  testWidgets('completing all copies of a digit lights its nine cells',
-      (tester) async {
+  testWidgets('completing all copies of a digit lights its nine cells', (
+    tester,
+  ) async {
     final solution = SudokuEngine.generateSolution(Random(7));
     final ones = [
       for (var i = 0; i < 81; i++)
@@ -267,22 +307,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     final context = tester.element(find.byType(SudokuBoard));
     final flashColor = AppColors.of(context).flashContainer;
-    for (final index in ones) {
-      final material = tester.widget<Material>(
-        find.byKey(ValueKey('cell-bg-$index')),
-      );
-      expect(material.color, flashColor);
-    }
-    final other = List<int>.generate(81, (index) => index)
-        .firstWhere((index) => solution[index] != 1);
-    final untouched = tester.widget<Material>(
-      find.byKey(ValueKey('cell-bg-$other')),
+    expect(
+      tester
+          .widget<FadeTransition>(find.byKey(const ValueKey('flash-overlay')))
+          .opacity
+          .value,
+      1,
     );
-    expect(untouched.color, isNot(flashColor));
+    for (final index in ones) {
+      final cell = tester.widget<ColoredBox>(
+        find.byKey(ValueKey('flash-bg-$index')),
+      );
+      expect(cell.color, flashColor);
+    }
+    final other = List<int>.generate(
+      81,
+      (index) => index,
+    ).firstWhere((index) => solution[index] != 1);
+    expect(find.byKey(ValueKey('flash-bg-$other')), findsNothing);
   });
 
-  testWidgets('a completed digit disappears without moving other keys',
-      (tester) async {
+  testWidgets('a completed digit disappears without moving other keys', (
+    tester,
+  ) async {
     // A valid solution with one cell of digit 1 still empty and another empty
     // cell of a different digit, so completing the 1s does not win the game.
     final solution = SudokuEngine.generateSolution(Random(4));

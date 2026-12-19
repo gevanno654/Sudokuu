@@ -219,46 +219,42 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) {
-              return Column(
-                children: [
-                  FadeSlideIn(
-                    child: GameTopBar(
-                      onPause: _openPause,
-                      onSettings: _openSettings,
-                      monthlyPoints: _app.progress.monthlyPoints,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 30),
-                    child: StatusStrip(controller: controller),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: FadeSlideIn(
-                      delay: const Duration(milliseconds: 60),
-                      slide: 10,
-                      child: Center(
-                        child: SudokuBoard(controller: controller),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 90),
-                    child: ToolsRow(controller: controller),
-                  ),
-                  const SizedBox(height: 12),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 120),
-                    child: NumberPad(controller: controller),
-                  ),
-                ],
-              );
-            },
+          child: Column(
+            children: [
+              FadeSlideIn(
+                child: GameTopBar(
+                  onPause: _openPause,
+                  onSettings: _openSettings,
+                  monthlyPoints: _app.progress.monthlyPoints,
+                ),
+              ),
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 30),
+                child: AnimatedBuilder(
+                  animation: controller,
+                  builder: (context, _) => StatusStrip(controller: controller),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 60),
+                  slide: 10,
+                  child: Center(child: SudokuBoard(controller: controller)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 90),
+                child: ToolsRow(controller: controller),
+              ),
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 120),
+                child: NumberPad(controller: controller),
+              ),
+            ],
           ),
         ),
       ),
