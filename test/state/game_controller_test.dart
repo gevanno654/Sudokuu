@@ -244,6 +244,26 @@ void main() {
     expect(c.flashCells, isNot(contains(blocker)));
   });
 
+  test('a placement lights a completed row, column, and box', () {
+    final solution = SudokuEngine.generateSolution(Random(6));
+    const target = 9; // Shared by row 1, column 0, and the top-left box.
+    const blocker = 40; // Keeps the game running after the placement.
+    final puzzle = List<int>.of(solution)
+      ..[target] = 0
+      ..[blocker] = 0;
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    c.selectCell(target);
+    c.inputNumber(solution[target]);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells, containsAll([9, 10, 11, 12, 13, 14, 15, 16, 17]));
+    expect(c.flashCells, containsAll([0, 9, 18, 27, 36, 45, 54, 63, 72]));
+    expect(c.flashCells, containsAll([0, 1, 2, 9, 10, 11, 18, 19, 20]));
+    expect(c.flashCells.length, 21);
+    expect(c.flashCells, isNot(contains(blocker)));
+  });
+
   test('an incomplete unit does not bump the event', () {
     final c = GameController(session: fixtureSession());
     c.selectCell(2);

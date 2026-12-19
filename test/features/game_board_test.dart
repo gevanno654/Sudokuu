@@ -113,10 +113,11 @@ void main() {
     expect(text.style?.color, AppColors.of(context).playerDigit);
   });
 
-  testWidgets('a completed row and box light up together', (tester) async {
-    final solution = SudokuEngine.generateSolution(Random(5));
-    const target = 8; // Top-right cell, shared by row 0 and the top-right box.
-    const blocker = 35; // Keeps column 8 from completing as well.
+  testWidgets('a row, column, and box completion light up together',
+      (tester) async {
+    final solution = SudokuEngine.generateSolution(Random(6));
+    const target = 9; // Shared by row 1, column 0, and the top-left box.
+    const blocker = 40; // Keeps the game running after the placement.
     final puzzle = List<int>.of(solution)
       ..[target] = 0
       ..[blocker] = 0;
@@ -137,21 +138,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     final context = tester.element(find.byType(SudokuBoard));
     final flashColor = AppColors.of(context).flashContainer;
-    for (final index in [0, 15]) {
+    for (final index in [1, 12, 27]) {
       final material = tester.widget<Material>(
         find.byKey(ValueKey('cell-bg-$index')),
       );
       expect(material.color, flashColor);
     }
-    final boxText = tester.widget<Text>(
+    final rowText = tester.widget<Text>(
       find.descendant(
-        of: find.byKey(const ValueKey('cell-15')),
-        matching: find.text('${solution[15]}'),
+        of: find.byKey(const ValueKey('cell-12')),
+        matching: find.text('${solution[12]}'),
       ),
     );
-    expect(boxText.style?.color, Colors.white);
+    expect(rowText.style?.color, Colors.white);
     final untouched = tester.widget<Material>(
-      find.byKey(const ValueKey('cell-bg-9')),
+      find.byKey(const ValueKey('cell-bg-$blocker')),
     );
     expect(
       untouched.color,
@@ -159,7 +160,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 150));
-    for (final index in [0, 15]) {
+    for (final index in [1, 12, 27]) {
       final material = tester.widget<Material>(
         find.byKey(ValueKey('cell-bg-$index')),
       );
