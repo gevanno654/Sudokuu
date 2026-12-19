@@ -190,6 +190,27 @@ void main() {
     expect(c.status, GameStatus.playing);
   });
 
+  test('completing all copies of a digit lights its nine cells', () {
+    final solution = SudokuEngine.generateSolution(Random(7));
+    final ones = [
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == 1) i,
+    ];
+    final puzzle = List<int>.filled(81, 0);
+    for (final index in ones.take(8)) {
+      puzzle[index] = 1;
+    }
+    final c = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+    );
+    c.selectCell(ones.last);
+    c.inputNumber(1);
+    expect(c.status, GameStatus.playing);
+    expect(c.isDigitComplete(1), isTrue);
+    expect(c.flashEvent, 1);
+    expect(c.flashCells.toSet(), ones.toSet());
+  });
+
   test('applySettings keeps the board and timer', () {
     final c = GameController(session: fixtureSession(elapsedSeconds: 12));
     c.selectCell(2);
@@ -237,20 +258,31 @@ void main() {
     );
     c.selectCell(target);
     c.inputNumber(solution[target]);
+    final expected = <int>{
+      for (var i = 0; i < 9; i++) i,
+      6, 7, 8,
+      15, 16, 17,
+      24, 25, 26,
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == solution[target]) i,
+    };
     expect(c.flashEvent, 1);
-    expect(c.flashCells, containsAll([0, 1, 2, 3, 4, 5, 6, 7, 8]));
-    expect(
-      c.flashCells,
-      containsAll([6, 7, 8, 15, 16, 17, 24, 25, 26]),
-    );
-    expect(c.flashCells.length, 15);
+    expect(c.flashCells.toSet(), expected);
     expect(c.flashCells, isNot(contains(blocker)));
   });
 
   test('a placement lights a completed row, column, and box', () {
     final solution = SudokuEngine.generateSolution(Random(6));
     const target = 9; // Shared by row 1, column 0, and the top-left box.
-    const blocker = 40; // Keeps the game running after the placement.
+    // Leave one cell outside those units empty with a different digit so the
+    // game keeps running and the target digit itself completes.
+    final blocker = List<int>.generate(81, (index) => index).firstWhere(
+      (index) =>
+          index ~/ 9 != 1 &&
+          index % 9 != 0 &&
+          !(index < 27 && index % 9 < 3) &&
+          solution[index] != solution[target],
+    );
     final puzzle = List<int>.of(solution)
       ..[target] = 0
       ..[blocker] = 0;
@@ -259,11 +291,15 @@ void main() {
     );
     c.selectCell(target);
     c.inputNumber(solution[target]);
+    final expected = <int>{
+      9, 10, 11, 12, 13, 14, 15, 16, 17,
+      0, 18, 27, 36, 45, 54, 63, 72,
+      1, 2, 19, 20,
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == solution[target]) i,
+    };
     expect(c.flashEvent, 1);
-    expect(c.flashCells, containsAll([9, 10, 11, 12, 13, 14, 15, 16, 17]));
-    expect(c.flashCells, containsAll([0, 9, 18, 27, 36, 45, 54, 63, 72]));
-    expect(c.flashCells, containsAll([0, 1, 2, 9, 10, 11, 18, 19, 20]));
-    expect(c.flashCells.length, 21);
+    expect(c.flashCells.toSet(), expected);
     expect(c.flashCells, isNot(contains(blocker)));
   });
 

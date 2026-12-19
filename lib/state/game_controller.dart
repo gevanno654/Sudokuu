@@ -166,7 +166,7 @@ class GameController extends ChangeNotifier {
     _notes[index] = 0;
 
     if (number == solution[index]) {
-      _detectCompletedUnits(index);
+      _detectCompleted(index, number);
       _feedback.place();
       _clearPeerNotes(index, number);
       if (_isComplete()) {
@@ -212,7 +212,7 @@ class GameController extends ChangeNotifier {
     final value = solution[index];
     _board[index] = value;
     _notes[index] = 0;
-    _detectCompletedUnits(index);
+    _detectCompleted(index, value);
     _clearPeerNotes(index, value);
     _hintsLeft--;
     _feedback.place();
@@ -268,13 +268,18 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
-  void _detectCompletedUnits(int index) {
+  void _detectCompleted(int index, int digit) {
     _flashCells.clear();
     if (_isComplete()) {
       _flashCells.addAll(List<int>.generate(81, (cell) => cell));
     } else {
       final completedUnits = _unitsAt(index).where(_isUnitComplete);
       _flashCells.addAll(completedUnits.expand((unit) => unit));
+      if (isDigitComplete(digit)) {
+        for (var i = 0; i < 81; i++) {
+          if (solution[i] == digit) _flashCells.add(i);
+        }
+      }
     }
     if (_flashCells.isNotEmpty) _flashEvent++;
   }

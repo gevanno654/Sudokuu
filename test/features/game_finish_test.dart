@@ -91,6 +91,9 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('cell-2')));
     await tester.tap(find.byKey(const ValueKey('num-1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Permainan Selesai!'), findsNothing);
     await tester.pumpAndSettle();
     expect(find.text('Permainan Selesai!'), findsOneWidget);
     expect(find.text('Main Lagi'), findsOneWidget);

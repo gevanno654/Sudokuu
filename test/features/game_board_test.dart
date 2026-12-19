@@ -199,6 +199,48 @@ void main() {
     }
   });
 
+  testWidgets('completing all copies of a digit lights its nine cells',
+      (tester) async {
+    final solution = SudokuEngine.generateSolution(Random(7));
+    final ones = [
+      for (var i = 0; i < 81; i++)
+        if (solution[i] == 1) i,
+    ];
+    final puzzle = List<int>.filled(81, 0);
+    for (final index in ones.take(8)) {
+      puzzle[index] = 1;
+    }
+    final controller = GameController(
+      session: fixtureSession(puzzle: puzzle, solution: solution),
+      settings: const Settings(highlightSame: false),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: SudokuBoard(controller: controller)),
+      ),
+    );
+    controller.selectCell(ones.last);
+    controller.inputNumber(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 150));
+    final context = tester.element(find.byType(SudokuBoard));
+    final flashColor = AppColors.of(context).flashContainer;
+    for (final index in ones) {
+      final material = tester.widget<Material>(
+        find.byKey(ValueKey('cell-bg-$index')),
+      );
+      expect(material.color, flashColor);
+    }
+    final other = List<int>.generate(81, (index) => index)
+        .firstWhere((index) => solution[index] != 1);
+    final untouched = tester.widget<Material>(
+      find.byKey(ValueKey('cell-bg-$other')),
+    );
+    expect(untouched.color, isNot(flashColor));
+  });
+
   testWidgets('a completed digit disappears without moving other keys',
       (tester) async {
     // A valid solution with one cell of digit 1 still empty and another empty

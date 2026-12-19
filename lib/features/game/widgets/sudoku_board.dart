@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_constants.dart';
 import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../state/game_controller.dart';
@@ -38,7 +39,7 @@ class _SudokuBoardState extends State<SudokuBoard>
     _seenMistakes = widget.controller.mistakes;
     _flash = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1),
+      duration: kBoardFlashDuration,
     )..value = 1;
     _shake = AnimationController(
       vsync: this,
@@ -87,18 +88,20 @@ class _SudokuBoardState extends State<SudokuBoard>
     }
   }
 
-  /// Fades in over the first 100 ms, holds, then fades out over the last
-  /// 150 ms of the one-second animation.
+  static const double _flashRiseEnd = 0.22;
+  static const double _flashFadeStart = 0.78;
+
+  /// Eases in over 220 ms, holds, then eases out over the final 220 ms.
   double get _flashStrength {
     if (_flashCells.isEmpty) return 0;
     final t = _flash.value;
-    const rise = 0.1;
-    const holdEnd = 0.85;
-    if (t <= 0) return 0;
-    if (t < rise) return (t / rise).clamp(0.0, 1.0);
-    if (t < holdEnd) return 1;
-    if (t >= 1) return 0;
-    return (1 - (t - holdEnd) / (1 - holdEnd)).clamp(0.0, 1.0);
+    if (t <= 0 || t >= 1) return 0;
+    if (t < _flashRiseEnd) {
+      return AppMotion.emphasized.transform(t / _flashRiseEnd);
+    }
+    if (t < _flashFadeStart) return 1;
+    final fade = (t - _flashFadeStart) / (1 - _flashFadeStart);
+    return 1 - AppMotion.standard.transform(fade);
   }
 
   @override
@@ -322,7 +325,9 @@ class _BoardCell extends StatelessWidget {
         key: ValueKey('cell-bg-$index'),
         color: background,
         animationDuration: AppMotion.fast,
-        animateColor: true,
+        // During a flash the board already interpolates every frame, so let
+        // Material apply the exact color instead of adding a second tween.
+        animateColor: !flashing,
         child: InkWell(
           key: ValueKey('cell-$index'),
           onTap: () => controller.selectCell(index),

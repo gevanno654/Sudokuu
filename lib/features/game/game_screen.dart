@@ -127,6 +127,9 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
     final GameFinishAction? action;
     if (won) {
+      // Let the completed-board flash play before covering it with the sheet.
+      await Future<void>.delayed(kWinSheetDelay);
+      if (!mounted) return;
       action = await showWinSheet(
         context,
         controller: controller,
