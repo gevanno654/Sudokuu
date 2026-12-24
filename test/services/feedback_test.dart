@@ -44,7 +44,7 @@ void main() {
     expect(haptics.lightCount, 1);
   });
 
-  test('place, error, and win still play their sounds', () async {
+  test('place, error, win, and lose still play their sounds', () async {
     final audio = FakeAudio();
     final haptics = FakeHaptics();
     final service = AppFeedbackService(
@@ -55,11 +55,13 @@ void main() {
     service.place();
     service.error();
     service.win();
+    service.lose();
     await Future<void>.delayed(Duration.zero);
     expect(audio.played, [
       'sounds/place.wav',
       'sounds/error.wav',
       'sounds/win.wav',
+      'sounds/lose.wav',
     ]);
     expect(haptics.lightCount, 1);
     expect(haptics.mediumCount, 1);
@@ -79,6 +81,7 @@ void main() {
     service.place();
     service.error();
     service.win();
+    service.lose();
     await Future<void>.delayed(Duration.zero);
 
     expect(audio.played, isEmpty);
@@ -88,8 +91,8 @@ void main() {
     );
   });
 
-  test('place, error, and win assets exist while tap does not', () {
-    for (final name in ['place', 'error', 'win']) {
+  test('place, error, win, and lose assets exist while tap does not', () {
+    for (final name in ['place', 'error', 'win', 'lose']) {
       final file = File('assets/sounds/$name.wav');
       expect(file.existsSync(), isTrue, reason: '$name.wav is missing');
       expect(file.lengthSync(), greaterThan(44));

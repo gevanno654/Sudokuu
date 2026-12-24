@@ -11,8 +11,8 @@ akun, dan tanpa pembelian dalam aplikasi.
   dipilih acak (Sedang, Sulit, atau Ahli) sehingga tidak ada stage Mudah.
 - **Bantuan bermain** — catatan pensil, hapus, 3 petunjuk per permainan,
   sorot angka sama, dan hapus catatan otomatis.
-- **Tiga kesempatan** — kesalahan ketiga mengakhiri permainan; angka salah tetap
-  merah sampai diperbaiki.
+- **Tiga kesempatan** — kesalahan ketiga mengakhiri permainan dengan suara
+  kalah; angka salah tetap merah sampai diperbaiki.
 - **Jeda & simpan** — permainan tersimpan otomatis dan bisa dilanjutkan, baik
   dari mode klasik maupun dari stage.
 - **Poin bulanan & piala** — poin dihitung per bulan, dan setiap level yang

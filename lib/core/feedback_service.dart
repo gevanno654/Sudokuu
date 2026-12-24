@@ -6,6 +6,7 @@ abstract class FeedbackService {
   void place();
   void error();
   void win();
+  void lose();
 }
 
 /// Silent implementation used by tests and as the AppState default.
@@ -23,4 +24,7 @@ class NoopFeedbackService extends FeedbackService {
 
   @override
   void win() {}
+
+  @override
+  void lose() {}
 }

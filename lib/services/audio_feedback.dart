@@ -34,6 +34,7 @@ class AppFeedbackService extends FeedbackService {
   static const placeAsset = 'sounds/place.wav';
   static const errorAsset = 'sounds/error.wav';
   static const winAsset = 'sounds/win.wav';
+  static const loseAsset = 'sounds/lose.wav';
 
   final Settings Function() _settings;
   final AudioBackend _audio;
@@ -60,6 +61,11 @@ class AppFeedbackService extends FeedbackService {
   void win() {
     _play(winAsset);
     _vibrate(_haptics.heavy);
+  }
+
+  @override
+  void lose() {
+    _play(loseAsset);
   }
 
   void _play(String asset) {

@@ -104,7 +104,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 ### 7.6 Aturan permainan
 
 - Papan 9×9, blok 3×3. Angka diberikan tidak bisa diubah. Angka yang sudah benar (dari input atau Petunjuk) juga terkunci: tidak bisa ditimpa angka lain dan tidak bisa dihapus tombol Hapus.
-- Salah memasukkan angka: sel menampilkan angka merah sementara, kesalahan bertambah, getar/efek suara error bila aktif. Menekan angka salah yang sama sekali lagi menghapus angka itu tanpa menambah kesalahan; mengganti dengan angka salah lain menambah kesalahan. Kesalahan ke-3 mengakhiri sesi dengan lembar "Permainan Berakhir" berisi statistik dan aksi "Coba Lagi" / "Kembali".
+- Salah memasukkan angka: sel menampilkan angka merah sementara, kesalahan bertambah, getar/efek suara error bila aktif. Menekan angka salah yang sama sekali lagi menghapus angka itu tanpa menambah kesalahan; mengganti dengan angka salah lain menambah kesalahan. Kesalahan ke-3 mengakhiri sesi, memutar suara kalah setelah suara error, lalu menampilkan lembar "Permainan Berakhir" berisi statistik dan aksi "Coba Lagi" / "Kembali".
 - Angka yang kesembilan salinan solusinya sudah terpasang benar hilang dari number pad; slotnya tetap ada agar tombol lain tidak bergeser.
 - Baris, kolom, blok 3×3, atau seluruh sembilan salinan sebuah angka yang baru selesai bertransisi ke latar biru gelap `#345DAF` dengan angka putih selama 1 detik (naik 240 ms, tahan, lalu turun 240 ms dengan kurva ease-in-out) dan kembali normal. Kilatan juga muncul saat Petunjuk melengkapi unit atau angka. Baris/kolom/blok diprioritaskan: bila satu langkah melengkapi unit sekaligus angka, hanya unit yang menyala; kilatan angka hanya muncul jika langkah itu tidak melengkapi baris, kolom, maupun blok. Satu langkah dapat menggabungkan maksimal tiga unit (baris, kolom, blok). Bila seluruh papan selesai, semua 81 sel menyala biru gelap. Unit yang sudah lengkap saat sesi dimuat tidak menyala.
 - Petunjuk: 3 per sesi. Mengisi sel terpilih (atau sel kosong pertama) dengan angka benar; tidak dihitung sebagai kesalahan.
@@ -127,7 +127,7 @@ Karena ada 10.000 level, piala bertingkat menurut rentang level:
 
 - **Keluar ke Main Menu** dari popup jeda: sesi tetap tersimpan; Beranda menawarkan "Lanjutkan Permainan".
 - **Menang**: sesi dihapus dari slot; Beranda kembali ke keadaan kosong. Pada mode stage, "Stage Berikutnya" langsung membuat dan menyimpan sesi stage berikutnya. Pada stage 30, tombol berubah menjadi "Selesai Level" yang kembali ke Level & Stage dan menampilkan perayaan piala; level berikutnya terbuka. Pada level 10.000 stage 30, tombol menjadi "Semua Level Selesai" yang kembali ke Level & Stage.
-- **Kalah (kesalahan ke-3)**: sesi dihapus; lembar "Permainan Berakhir" menawarkan "Coba Lagi" (puzzle baru dengan kesulitan sama) dan "Kembali".
+- **Kalah (kesalahan ke-3)**: suara kalah diputar setelah suara error, lalu sesi dihapus; lembar "Permainan Berakhir" menawarkan "Coba Lagi" (puzzle baru dengan kesulitan sama) dan "Kembali".
 - **Memulai permainan baru saat ada sesi aktif**: tampilkan dialog konfirmasi "Ganti permainan tersimpan?" dengan aksi "Batal" dan "Ganti". Bila tidak ada sesi, langsung mulai. Ini satu-satunya dialog tambahan di luar mockup.
 - Lembar kemenangan selalu punya tombol secondary "Kembali" agar pemain tidak terjebak.
 
@@ -180,7 +180,7 @@ Scrim 45%, kartu tengah sudut 24 px. Ikon pause dalam lingkaran secondary-contai
 - **Penyimpanan**: `shared_preferences` + JSON. Tidak perlu database.
 - **Generator**: backtracking teracak untuk solusi penuh; penghapusan sel dengan pengecekan solusi unik (penghitung solusi berhenti di 2). Dijalankan di isolate via `Isolate.run`, dengan batas 12 percobaan deterministik dan fallback. Seed dari `level * 1000 + stage`.
 - **Font**: Mulish (600/700/800), Instrument Sans (400/500/600/700), Source Code Pro (600/700) dibundel di `assets/fonts` dan didaftarkan di `pubspec.yaml`.
-- **Suara**: 3 WAV pendek yang dibuat sendiri (taruh angka benar, salah, menang) di `assets/sounds`, diputar dengan `audioplayers`; hanya bila pengaturan suara aktif. Menekan sel/tombol tidak memutar suara, hanya getar ringan bila getar aktif.
+- **Suara**: 4 WAV pendek yang dibuat sendiri (taruh angka benar, salah, menang, kalah) di `assets/sounds`, diputar dengan `audioplayers`; hanya bila pengaturan suara aktif. Menekan sel/tombol tidak memutar suara, hanya getar ringan bila getar aktif. Suara kalah tidak menambah getaran karena input salah yang memicunya sudah bergetar sedang.
 - **Getar**: `HapticFeedback` (light untuk pilih, medium untuk salah, heavy untuk menang), hanya bila pengaturan getar aktif.
 - **Tema**: `ThemeData` terang dan gelap memakai palet lengkap dari design system; warna semantik (gold, success, playerDigit, flashContainer) diekspos lewat `ThemeExtension`.
 - **Ikon**: Material Icons bawaan Flutter yang paling dekat dengan Material Symbols pada mockup.

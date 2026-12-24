@@ -9,7 +9,7 @@ Setelah mencoba APK di HP, pemilik produk mengajukan delapan revisi pengalaman b
 1. Kilat biru muda 1 detik saat satu baris, kolom, atau kotak 3×3 selesai benar.
 2. Menekan lagi angka yang salah di sel yang sama menghapus angka itu (tanpa kesalahan tambahan).
 3. Tombol angka hilang dari number pad saat kesembilan angka itu sudah terpasang benar.
-4. Suara hanya untuk input benar, input salah, dan menang; tidak ada suara saat memilih sel/tombol.
+4. Suara hanya untuk input benar, input salah, menang, dan kalah; tidak ada suara saat memilih sel/tombol.
 5. Angka yang sudah benar terkunci: tidak bisa ditimpa angka lain dan tidak bisa dihapus tombol Hapus.
 6. Puzzle lebih mudah ditebak dengan jumlah angka awal yang sama: generator memilih kandidat dengan jalan penyelesaian logika dasar terbaik (Cara A).
 7. Angka pemain memakai biru yang lebih cerah dan mencolok, tetap berbeda dari angka bawaan dan angka salah.
@@ -19,7 +19,7 @@ Setelah mencoba APK di HP, pemilik produk mengajukan delapan revisi pengalaman b
 
 - Tidak menambah jumlah angka awal, mengubah bobot kesulitan stage (Sedang 20% / Sulit 40% / Ahli 40%), poin, atau piala.
 - Tidak mengubah penyimpanan sesi, alur menang/kalah, atau navigasi level.
-- Tidak menambah aset suara baru; satu aset suara tekan justru dihapus.
+- Tidak menambah aset suara baru pada revisi ini; satu aset suara tekan justru dihapus. Suara kalah ditambahkan kemudian di v1.2.6.
 - Tidak mengubah sesi tersimpan yang sedang berjalan (puzzle, pilihan, timer tetap).
 
 ## 4. Pendekatan poin 6
@@ -81,7 +81,7 @@ Cara A dipilih pemilik produk. Tidak ada aturan sebaran tambahan.
 ### 5.5 Suara (poin 4)
 
 - `AppFeedbackService.tap()` hanya memicu getaran ringan (bila Getar Sentuhan aktif), tidak memutar suara. `tapAsset` dan `assets/sounds/tap.wav` dihapus.
-- Suara tetap untuk input benar (`place`), input salah (`error`), dan menang (`win`). Getar tetap: ringan saat memilih/menandai, sedang saat salah, kuat saat menang.
+- Suara tetap untuk input benar (`place`), input salah (`error`), menang (`win`), dan kalah (`lose` ditambahkan di v1.2.6). Getar tetap: ringan saat memilih/menandai, sedang saat salah, kuat saat menang; suara kalah tidak menambah getar.
 - Tidak ada tombol lain yang memutar suara.
 
 ### 5.6 Warna angka pemain (poin 7)
@@ -114,7 +114,7 @@ Cara A dipilih pemilik produk. Tidak ada aturan sebaran tambahan.
 - Generator: `lib/engine/logical_solver.dart` (baru), `lib/engine/puzzle_generator.dart`.
 - Aturan dan state: `lib/state/game_controller.dart`, `lib/data/models/settings.dart`.
 - Tampilan: `lib/features/game/widgets/sudoku_board.dart`, `number_pad.dart`, `tools_row.dart`, `lib/core/app_colors.dart`, `lib/core/app_theme.dart`, `lib/features/settings/settings_screen.dart`.
-- Suara: `lib/services/audio_feedback.dart`, `lib/core/feedback_service.dart`, hapus `assets/sounds/tap.wav`.
+- Suara: `lib/services/audio_feedback.dart`, `lib/core/feedback_service.dart`, `lib/state/game_controller.dart`, `tool/generate_sounds.dart`, hapus `assets/sounds/tap.wav`, tambah `assets/sounds/lose.wav` di v1.2.6.
 - Tes: `test/engine/`, `test/state/game_controller_test.dart`, `test/features/game_board_test.dart`, `test/features/settings_test.dart`, `test/services/feedback_test.dart`, `test/app_theme_test.dart`, `test/features/game_finish_test.dart` bila perlu.
 - Spec utama `docs/superpowers/specs/2026-12-10-sudokuu-design.md` diperbarui pada bagian 7.2, 7.5, 7.6, 7.7, 7.10, 8, 9, 10, dan 11 agar tidak bertentangan dengan revisi ini.
 
@@ -125,5 +125,5 @@ Cara A dipilih pemilik produk. Tidak ada aturan sebaran tambahan.
 - Controller: menekan angka salah yang sama mengosongkan sel tanpa menambah kesalahan; angka benar tidak bisa ditimpa/dihapus; angka salah lain mengganti dan menambah kesalahan; `isDigitComplete`; `flashCells`/`flashEvent` untuk baris, kolom, kotak, gabungan, dan Petunjuk; catatan peer selalu dibersihkan.
 - Widget: tombol angka lengkap hilang tanpa menggeser tombol lain; kilat 1 detik dan kembali normal; number pad/Hapus nonaktif pada sel terkunci; Pengaturan tidak lagi memuat "Hapus Catatan Otomatis" dan "Cara Bermain Sudoku".
 - Tema: `playerDigit` dan `flashContainer` tersedia di tema terang dan gelap.
-- Umpan balik: `tap()` tidak memutar audio tetapi tetap bergetar; suara place/error/win tetap; aset tap dihapus.
+- Umpan balik: `tap()` tidak memutar audio tetapi tetap bergetar; suara place/error/win/lose tetap; aset tap dihapus.
 - Akhir: `flutter analyze` bersih, seluruh tes hijau, `flutter build apk --debug`, lalu pasang di HP Infinix X6887 lewat wireless debugging dan uji manual kedelapan poin.

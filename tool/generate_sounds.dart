@@ -12,13 +12,17 @@ void main() {
   final outDir = Directory('assets/sounds');
   outDir.createSync(recursive: true);
 
-  _write('tap', _tone(880, 40));
   _write('place', _tone(660, 30) + _tone(880, 30));
   _write('error', _tone(220, 180, buzz: true));
   _write(
     'win',
     _tone(523.25, 100) + _tone(659.25, 100) + _tone(783.99, 100) +
         _tone(1046.5, 100),
+  );
+  _write(
+    'lose',
+    _tone(440, 110) + _tone(349.23, 110) + _tone(293.66, 110) +
+        _tone(220, 260),
   );
 
   stdout.writeln('Wrote ${outDir.path}/*.wav');

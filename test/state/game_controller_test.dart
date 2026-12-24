@@ -1,11 +1,31 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sudokuu/core/feedback_service.dart';
 import 'package:sudokuu/data/models/settings.dart';
 import 'package:sudokuu/engine/sudoku_engine.dart';
 import 'package:sudokuu/state/game_controller.dart';
 
 import '../helpers/fixtures.dart';
+
+class _RecordingFeedback extends FeedbackService {
+  final events = <String>[];
+
+  @override
+  void tap() => events.add('tap');
+
+  @override
+  void place() => events.add('place');
+
+  @override
+  void error() => events.add('error');
+
+  @override
+  void win() => events.add('win');
+
+  @override
+  void lose() => events.add('lose');
+}
 
 void main() {
   test('given cells cannot be changed and wrong digits persist', () {
@@ -28,6 +48,19 @@ void main() {
     }
     expect(c.mistakes, 3);
     expect(c.status, GameStatus.lost);
+  });
+
+  test('third mistake plays the lose sound once after the error sound', () {
+    final feedback = _RecordingFeedback();
+    final c = GameController(session: fixtureSession(), feedback: feedback);
+    for (var i = 2; i <= 4; i++) {
+      c.selectCell(i);
+      c.inputNumber(9);
+    }
+    expect(c.status, GameStatus.lost);
+    expect(feedback.events.where((event) => event == 'error').length, 3);
+    expect(feedback.events.where((event) => event == 'lose').length, 1);
+    expect(feedback.events.last, 'lose');
   });
 
   test('notes toggle and auto-clear peers on a correct placement', () {

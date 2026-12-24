@@ -180,6 +180,7 @@ class GameController extends ChangeNotifier {
       _mistakes++;
       if (_mistakes >= kMaxMistakes) {
         _status = GameStatus.lost;
+        _feedback.lose();
       }
     }
     notifyListeners();
